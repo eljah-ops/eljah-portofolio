@@ -4,7 +4,7 @@
 
 - Idée : un câble réseau T568B relie tout. Bleu canard (accueil, contact, texte), corail (actions, gaine du câble), vert d’eau très clair (orchestration), et les quatre paires orange, verte, bleue et brune pour ranger les compétences. Remplace le fond étoilé violet adapté d’Abhishekworks et la direction ivoire/cuivre : ne pas y revenir. La première palette jaune, marine et cobalt a été refusée par Elijah.
 - Accueil depuis le 25 décembre 2026 : les fils et paires torsadées sont retirés à la demande d’Elijah (trop gros, trop chargé). La photo est un poste protégé par trois couches (pare-feu, chiffrement, accès) ; le trafic sain passe, les intrusions sont bloquées. Titre : « J’orchestre l’IA, du code au réseau ». Une seule idée, des traits fins : ne pas recharger.
-- Barre : flottante, arrondie, repère glissant sur la section lue. Compétences : quatre panneaux de tailles différentes, vrais logos (`assets/tech`), nombre de projets calculé depuis les étiquettes des projets.
+- Barre : flottante, arrondie, repère glissant sur la section lue. Compétences : quatre panneaux compacts (icônes de 26 px, réduites à la demande d’Elijah), vrais logos (`assets/tech`), nombre de projets calculé depuis les étiquettes des projets.
 - Tailles réduites à la demande d’Elijah : titre d’accueil 70 px au plus, titres de section 44 px, texte 16 px. Ne pas regonfler.
 - Police : Bricolage Grotesque variable (licence OFL, `assets/fonts`), hébergée localement ; choisie après comparaison avec Mona Sans, Hubot Sans, Funnel, Host Grotesk et Familjen Grotesk sur le vrai titre. Archivo est retirée.
 - Logo : un « E » dessiné comme un câble à trois brins, dont un se branche (`assets/logo/logo.svg`). La photo ne sert plus de favicon.
