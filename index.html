@@ -62,7 +62,7 @@
   </script>
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=net-2">
+  <link rel="stylesheet" href="styles.css?v=kit-3">
 </head>
 
 <body>
@@ -70,8 +70,9 @@
 
   <header class="topbar">
     <a class="brand" href="#accueil"><img src="assets/logo/logo.svg" alt="" width="36" height="36">Elijah Diallo</a>
-    <button class="menu-toggle" id="mobile-nav-toggle" type="button" aria-controls="side-nav" aria-expanded="false" hidden data-i18n="nav.menu">Menu</button>
+    <button class="menu-toggle" id="mobile-nav-toggle" type="button" aria-controls="side-nav" aria-expanded="false" hidden><span data-i18n="nav.menu">Menu</span><i aria-hidden="true"></i></button>
     <nav class="side-nav" id="side-nav" aria-label="Navigation principale" data-en-label="Main navigation">
+      <span class="nav-ink" aria-hidden="true"></span>
       <a href="#projets" class="nav-link" data-target="projets" data-i18n="nav.projects">Projets</a>
       <a href="#profil" class="nav-link" data-target="profil" data-i18n="nav.profile">À propos</a>
       <a href="#savoir-faire" class="nav-link" data-target="savoir-faire" data-i18n="nav.skills">Compétences</a>
@@ -80,7 +81,7 @@
       <a class="nav-cv" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf?v=2026-12" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
       <div class="prefs">
         <div class="lang-toggle" role="group" aria-label="Langue" data-en-label="Language"><button type="button" data-lang="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button></div>
-        <button id="theme-toggle" type="button">Nuit</button>
+        <button id="theme-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></g></svg><span>Nuit</span></button>
       </div>
     </nav>
   </header>
@@ -314,12 +315,30 @@
       <div class="wrap">
         <div class="head">
           <h2 id="skills-title" data-i18n="skills.title">Ce que j’apporte</h2>
-          <p data-i18n="skills.lede">Les technologies soulignées mènent aux projets qui les utilisent.</p>
+          <p data-i18n="skills.lede">Le nombre sous un logo indique mes projets qui l’utilisent. Touchez-le pour les voir.</p>
         </div>
-        <div class="pair orange"><h3 data-i18n="skills.g1">Développement</h3><div class="tags sf-hard-tags"><a href="#projets" data-project-tech="javascript">JavaScript</a><a href="#projets" data-project-tech="typescript">TypeScript</a><a href="#projets" data-project-tech="react">React</a><a href="#projets" data-project-tech="python">Python</a><a href="#projets" data-project-tech="django">Django</a><a href="#projets" data-project-tech="rust">Rust</a><span>PHP</span><span>Laravel</span><a href="#projets" data-project-tech="html">HTML5</a><a href="#projets" data-project-tech="css">CSS3</a><span>C</span><a href="#projets" data-project-tech="pdf.js">PDF.js</a><span data-i18n="skill.algorithm">Algorithmique</span></div></div>
-        <div class="pair green"><h3 data-i18n="skills.g2">Données</h3><div class="tags sf-hard-tags"><a href="#projets" data-project-tech="postgresql">PostgreSQL</a><a href="#projets" data-project-tech="supabase">Supabase</a><span>MySQL</span><span>SQL</span><span data-i18n="skill.model">Modélisation</span></div></div>
-        <div class="pair blue"><h3 data-i18n="skills.g3">Systèmes, réseau et sécurité</h3><div class="tags sf-hard-tags"><span>Linux</span><a href="#projets" data-project-tech="docker">Docker</a><span>Cisco</span><span>Wi-Fi</span><span data-i18n="skill.security">Sécurité réseau</span><span>Git</span><span>GitHub</span></div></div>
-        <div class="pair brown"><h3 data-i18n="skills.g4">IA et conception</h3><div class="tags sf-hard-tags"><span data-i18n="skill.ai">Orchestration IA</span><span data-i18n="skill.automation">Automatisation</span><a href="#projets" data-project-tech="mcp">MCP</a><a href="#projets" data-project-tech="opencv">OpenCV</a><a href="#projets" data-project-tech="ui/ux">UI/UX</a><a href="#projets" data-project-tech="figma">Figma</a></div></div>
+        <div class="kits">
+          <div class="kit dev">
+            <h3 data-i18n="skills.g1">Développement</h3>
+            <div class="logos sf-hard-tags"><a href="#projets" data-project-tech="javascript"><img src="assets/tech/javascript.svg" alt="" width="40" height="40" loading="lazy"><b>JavaScript</b></a><a href="#projets" data-project-tech="typescript"><img src="assets/tech/typescript.svg" alt="" width="40" height="40" loading="lazy"><b>TypeScript</b></a><a href="#projets" data-project-tech="react"><img src="assets/tech/react.svg" alt="" width="40" height="40" loading="lazy"><b>React</b></a><a href="#projets" data-project-tech="python"><img src="assets/tech/python.svg" alt="" width="40" height="40" loading="lazy"><b>Python</b></a><a href="#projets" data-project-tech="django"><img src="assets/tech/django.svg" alt="" width="40" height="40" loading="lazy"><b>Django</b></a><a href="#projets" data-project-tech="rust"><img src="assets/tech/rust.svg" alt="" width="40" height="40" loading="lazy"><b>Rust</b></a><span><img src="assets/tech/php.svg" alt="" width="40" height="40" loading="lazy"><b>PHP</b></span><span><img src="assets/tech/laravel.svg" alt="" width="40" height="40" loading="lazy"><b>Laravel</b></span><a href="#projets" data-project-tech="html"><img src="assets/tech/html5.svg" alt="" width="40" height="40" loading="lazy"><b>HTML5</b></a><a href="#projets" data-project-tech="css"><img src="assets/tech/css3.svg" alt="" width="40" height="40" loading="lazy"><b>CSS3</b></a><span><img src="assets/tech/c.svg" alt="" width="40" height="40" loading="lazy"><b>C</b></span><a href="#projets" data-project-tech="pdf.js"><img src="assets/tech/pdfjs.svg" alt="" width="40" height="40" loading="lazy"><b>PDF.js</b></a></div>
+            <div class="extras sf-hard-tags"><span data-i18n="skill.algorithm">Algorithmique</span></div>
+          </div>
+          <div class="kit data">
+            <h3 data-i18n="skills.g2">Données</h3>
+            <div class="logos sf-hard-tags"><a href="#projets" data-project-tech="postgresql"><img src="assets/tech/postgresql.svg" alt="" width="40" height="40" loading="lazy"><b>PostgreSQL</b></a><a href="#projets" data-project-tech="supabase"><img src="assets/tech/supabase.svg" alt="" width="40" height="40" loading="lazy"><b>Supabase</b></a><span><img src="assets/tech/mysql.svg" alt="" width="40" height="40" loading="lazy"><b>MySQL</b></span></div>
+            <div class="extras sf-hard-tags"><span>SQL</span><span data-i18n="skill.model">Modélisation</span></div>
+          </div>
+          <div class="kit ai">
+            <h3 data-i18n="skills.g4">IA et conception</h3>
+            <div class="logos sf-hard-tags"><a href="#projets" data-project-tech="mcp"><img src="assets/tech/mcp.svg" alt="" width="40" height="40" loading="lazy"><b>MCP</b></a><a href="#projets" data-project-tech="opencv"><img src="assets/tech/opencv.svg" alt="" width="40" height="40" loading="lazy"><b>OpenCV</b></a><a href="#projets" data-project-tech="figma"><img src="assets/tech/figma.svg" alt="" width="40" height="40" loading="lazy"><b>Figma</b></a></div>
+            <div class="extras sf-hard-tags"><span data-i18n="skill.ai">Orchestration IA</span><span data-i18n="skill.automation">Automatisation</span><a href="#projets" data-project-tech="ui/ux">UI/UX</a></div>
+          </div>
+          <div class="kit sys">
+            <h3 data-i18n="skills.g3">Systèmes, réseau et sécurité</h3>
+            <div class="logos sf-hard-tags"><span><img src="assets/tech/linux.webp" alt="" width="40" height="40" loading="lazy"><b>Linux</b></span><a href="#projets" data-project-tech="docker"><img src="assets/tech/docker.svg" alt="" width="40" height="40" loading="lazy"><b>Docker</b></a><span><img src="assets/tech/cisco.svg" alt="" width="40" height="40" loading="lazy"><b>Cisco</b></span><span><img src="assets/tech/git.svg" alt="" width="40" height="40" loading="lazy"><b>Git</b></span><span><img src="assets/tech/github.svg" alt="" width="40" height="40" loading="lazy"><b>GitHub</b></span></div>
+            <div class="extras sf-hard-tags"><span>Wi-Fi</span><span data-i18n="skill.security">Sécurité réseau</span></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -464,9 +483,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=net-2" defer></script>
-  <script src="motion.js?v=net-2" defer></script>
-  <script src="chatbot.js?v=net-2" defer></script>
+  <script src="site.js?v=kit-3" defer></script>
+  <script src="motion.js?v=kit-3" defer></script>
+  <script src="chatbot.js?v=kit-3" defer></script>
 </body>
 
 </html>
