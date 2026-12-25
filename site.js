@@ -68,7 +68,7 @@
     "hero.lede": "I design web applications and teams of AI agents that take over repetitive tasks. I also run networks and keep them secure.",
     "shield.note": "Healthy traffic gets through. The rest is blocked.",
     "shield.try": "Attempt an intrusion",
-    "hero.line": "I orchestrate AI, from code to network",
+    "hero.line": "I orchestrate AI, from code to network",
     "hero.role": "Full Stack developer and network administrator, in Dakar",
     "hero.tagline": "Open to internships, apprenticeships and freelance work, in Dakar or remotely.",
     "interactive.empty": "No results. Try “projects”, “contact” or “theme”.",
