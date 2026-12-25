@@ -5,8 +5,8 @@
 - Idée : un câble réseau T568B relie tout. Bleu canard (accueil, contact, texte), corail (actions, gaine du câble), vert d’eau très clair (orchestration), et les quatre paires orange, verte, bleue et brune pour ranger les compétences. Remplace le fond étoilé violet adapté d’Abhishekworks et la direction ivoire/cuivre : ne pas y revenir. La première palette jaune, marine et cobalt a été refusée par Elijah.
 - Accueil depuis le 25 décembre 2026 : les fils et paires torsadées sont retirés à la demande d’Elijah (trop gros, trop chargé). La photo est un poste protégé par trois couches (pare-feu, chiffrement, accès) ; le trafic sain passe, les intrusions sont bloquées. Titre : « J’orchestre l’IA, du code au réseau ». Une seule idée, des traits fins : ne pas recharger.
 - Barre : flottante, arrondie, repère glissant sur la section lue. Compétences : quatre panneaux compacts (icônes de 20 px à côté du nom, réduites deux fois à la demande d’Elijah), vrais logos (`assets/tech`), nombre de projets calculé depuis les étiquettes des projets.
-- Tailles réduites à la demande d’Elijah : titre d’accueil 70 px au plus, titres de section 44 px, texte 16 px. Ne pas regonfler.
-- Police : Bricolage Grotesque variable (licence OFL, `assets/fonts`), hébergée localement ; choisie après comparaison avec Mona Sans, Hubot Sans, Funnel, Host Grotesk et Familjen Grotesk sur le vrai titre. Archivo est retirée.
+- Tailles réduites à la demande d’Elijah : titre d’accueil 58 px au plus (4vw de 801 à 900 px), titres de section 44 px, texte 16 px (valeurs déclarées, affichées à 92 %). Démonstration et logos : 13 px déclarés au minimum, soit 12 px visibles. Ne pas regonfler.
+- Police : IBM Plex Mono (licence OFL, `assets/fonts`), choisie par Elijah le 25 décembre 2026, hébergée localement ; deux graisses, 400 et 600, `size-adjust` 92 %. Bricolage Grotesque est retirée.
 - Logo : un « E » dessiné comme un câble à trois brins, dont un se branche (`assets/logo/logo.svg`). La photo ne sert plus de favicon.
 - Plus d’appel à Google Fonts.
 - Références ouvertes le 25 décembre 2026 : brittanychiang.com (clarté du profil et des projets), bruno-simon.com (fond qui réagit), joshwcomeau.com (personnage et illustration), rauno.me (grand titre, couleur franche). Awwwards répondait par une erreur 502. Principes retenus, aucun code ni visuel repris.
@@ -16,6 +16,13 @@
 - Le guide répond toujours avec des réponses prédéfinies ; aucun modèle n’est appelé.
 
 # Historique
+
+## Passage à IBM Plex Mono — 25 décembre 2026
+
+- Police remplacée sur l’accueil et l’étude de cas Cercle ; tailles et espacements ajustés à la chasse fixe.
+- Démonstration : libellés agrandis sur petits écrans et de 1021 à 1280 px ; place gagnée sur les icônes et les marges.
+- Accessibilité : les textes alternatifs des images de projets suivent la langue, galerie comprise.
+- Limite connue : sur un écran de 320 × 568 px, les nœuds de la démonstration se chevauchent encore, comme avant ce passage.
 
 ## Favicon portrait
 

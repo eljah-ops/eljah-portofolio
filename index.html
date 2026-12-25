@@ -61,8 +61,9 @@
 }
   </script>
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
-  <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=cas-1">
+  <link rel="preload" href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/IBMPlexMono-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=plex-1">
 </head>
 
 <body>
@@ -186,7 +187,7 @@
           </div>
         </article>
         <article id="project-cercle" data-aliases="tontine,stellar" class="proj-card wide flip" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/cercle-800.webp" srcset="assets/projects/cercle-800.webp 800w, assets/projects/cercle.webp 1440w" sizes="(max-width:800px) 92vw, 62vw" data-full="assets/projects/cercle.webp" alt="Accueil de Cercle, la tontine sans trésorier" width="1440" height="720" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/cercle-800.webp" srcset="assets/projects/cercle-800.webp 800w, assets/projects/cercle.webp 1440w" sizes="(max-width:800px) 92vw, 62vw" data-full="assets/projects/cercle.webp" alt="Accueil de Cercle, la tontine sans trésorier" data-en-alt="Cercle home page, the savings circle without a treasurer" width="1440" height="720" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.testnet">En ligne sur le testnet</span>
             <h3>Cercle</h3>
@@ -198,7 +199,7 @@
           </div>
         </article>
         <article id="project-alhidaya" class="proj-card large" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/alhidaya-gestion-800.webp" srcset="assets/projects/alhidaya-gestion-800.webp 800w, assets/projects/alhidaya-gestion.webp 1600w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/alhidaya-gestion.webp" alt="Tableau de bord Al Hidaya Gestion" width="1855" height="927" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/alhidaya-gestion-800.webp" srcset="assets/projects/alhidaya-gestion-800.webp 800w, assets/projects/alhidaya-gestion.webp 1600w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/alhidaya-gestion.webp" alt="Tableau de bord Al Hidaya Gestion" data-en-alt="Al Hidaya Gestion dashboard" width="1855" height="927" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.online">En ligne</span>
             <h3>Al Hidaya Gestion</h3>
@@ -209,7 +210,7 @@
           </div>
         </article>
         <article id="project-ecole" data-aliases="site alhidaya,site al hidaya,site de l ecole" class="proj-card small" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/ecole-800.webp" srcset="assets/projects/ecole-800.webp 800w, assets/projects/ecole.webp 1440w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/ecole.webp" alt="Page « Le quotidien » du site de l’école Al Hidaya" width="1440" height="720" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/ecole-800.webp" srcset="assets/projects/ecole-800.webp 800w, assets/projects/ecole.webp 1440w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/ecole.webp" alt="Page « Le quotidien » du site de l’école Al Hidaya" data-en-alt="“Le quotidien” page of the Al Hidaya school website" width="1440" height="720" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.online">En ligne</span>
             <h3 data-i18n="projects.tEcole">Site de l’école Al Hidaya</h3>
@@ -220,7 +221,7 @@
           </div>
         </article>
         <article id="project-sama-cv" class="proj-card small" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/sama-cv-800.webp" srcset="assets/projects/sama-cv-800.webp 800w, assets/projects/sama-cv.webp 1600w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/sama-cv.webp" alt="Interface de Sama CV" width="1851" height="930" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/sama-cv-800.webp" srcset="assets/projects/sama-cv-800.webp 800w, assets/projects/sama-cv.webp 1600w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/sama-cv.webp" alt="Interface de Sama CV" data-en-alt="Sama CV interface" width="1851" height="930" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.online">En ligne</span>
             <h3 data-i18n="projects.t2">Sama CV</h3>
@@ -231,7 +232,7 @@
           </div>
         </article>
         <article id="project-medirdv" class="proj-card large" data-category="design">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/medirdv-800.webp" srcset="assets/projects/medirdv-800.webp 800w, assets/projects/medirdv.webp 1536w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/medirdv.webp" alt="Maquettes des écrans de MediRDV" width="1536" height="1024" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/medirdv-800.webp" srcset="assets/projects/medirdv-800.webp 800w, assets/projects/medirdv.webp 1536w" sizes="(max-width:800px) 92vw, 50vw" data-full="assets/projects/medirdv.webp" alt="Maquettes des écrans de MediRDV" data-en-alt="MediRDV screen mockups" width="1536" height="1024" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge wip" data-i18n="projects.badgeBuilding">En cours</span>
             <h3 data-i18n="projects.t1">MediRDV</h3>
@@ -253,7 +254,7 @@
           </div>
         </article>
         <article id="project-votenow" class="proj-card row" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/vote-isi-800.webp" srcset="assets/projects/vote-isi-800.webp 800w, assets/projects/vote-isi.webp 1600w" sizes="(max-width:800px) 92vw, 240px" data-full="assets/projects/vote-isi.webp" alt="Interface de VoteNow, ISI" width="1851" height="930" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/vote-isi-800.webp" srcset="assets/projects/vote-isi-800.webp 800w, assets/projects/vote-isi.webp 1600w" sizes="(max-width:800px) 92vw, 240px" data-full="assets/projects/vote-isi.webp" alt="Interface de VoteNow, ISI" data-en-alt="VoteNow interface, ISI" width="1851" height="930" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.online">En ligne</span>
             <h3 data-i18n="projects.t3">VoteNow — ISI</h3>
@@ -264,7 +265,7 @@
           </div>
         </article>
         <article id="project-moyenne" class="proj-card row" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/moyenne-800.webp" srcset="assets/projects/moyenne-800.webp 800w, assets/projects/moyenne.webp 1440w" sizes="(max-width:800px) 92vw, 240px" data-full="assets/projects/moyenne.webp" alt="Interface du calculateur de moyenne pondérée" width="1440" height="720" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/moyenne-800.webp" srcset="assets/projects/moyenne-800.webp 800w, assets/projects/moyenne.webp 1440w" sizes="(max-width:800px) 92vw, 240px" data-full="assets/projects/moyenne.webp" alt="Interface du calculateur de moyenne pondérée" data-en-alt="Weighted average calculator interface" width="1440" height="720" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.online">En ligne</span>
             <h3 data-i18n="projects.tMoyenne">Calculateur de moyenne pondérée</h3>
@@ -275,7 +276,7 @@
           </div>
         </article>
         <article id="project-calculatrice" class="proj-card row" data-category="web">
-          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/calculatrice-800.webp" srcset="assets/projects/calculatrice-800.webp 800w, assets/projects/calculatrice.webp 1600w" sizes="(max-width:800px) 92vw, 240px" data-full="assets/projects/calculatrice.webp" alt="Interface de la calculatrice" width="1886" height="922" loading="lazy" decoding="async"></button>
+          <button class="proj-preview" type="button" aria-haspopup="dialog"><img src="assets/projects/calculatrice-800.webp" srcset="assets/projects/calculatrice-800.webp 800w, assets/projects/calculatrice.webp 1600w" sizes="(max-width:800px) 92vw, 240px" data-full="assets/projects/calculatrice.webp" alt="Interface de la calculatrice" data-en-alt="Calculator interface" width="1886" height="922" loading="lazy" decoding="async"></button>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.online">En ligne</span>
             <h3 data-i18n="projects.t5">Calculatrice</h3>
@@ -474,9 +475,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=cas-1" defer></script>
-  <script src="motion.js?v=cas-1" defer></script>
-  <script src="chatbot.js?v=cas-1" defer></script>
+  <script src="site.js?v=plex-1" defer></script>
+  <script src="motion.js?v=plex-1" defer></script>
+  <script src="chatbot.js?v=plex-1" defer></script>
 </body>
 
 </html>
