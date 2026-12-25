@@ -53,15 +53,14 @@
   const text=el=>el?.textContent.trim().replace(/\s+/g,' ') || '';
   const english=()=>document.documentElement.lang==='en';
   const tr=(fr,en)=>english()?en:fr;
-  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7Z"/></svg>';
-  const labels={profile:['Faire connaissance','Meet Elijah'],projects:['Voir les projets','Explore projects'],skills:['Compétences & outils','Skills & tools'],availability:['Stage & collaboration','Internship & collaboration'],cv:['Consulter le CV','Read the résumé'],contact:['Entrer en contact','Get in touch'],education:['Formation','Education'],certificates:['Certifications','Certificates'],languages:['Langues & niveaux','Languages & proficiency'],services:['Services proposés','Services'],location:['À distance ou à Dakar','Remote or in Dakar'],timing:['Délais','Timelines'],process:['Méthode de travail','Working process'],pricing:['Budget & devis','Budget & quotes'],hobbies:['En dehors du code','Beyond coding']};
+  const labels={automation:['IA & automatisations','AI & automation'],profile:['Faire connaissance','Meet Elijah'],projects:['Voir les projets','Explore projects'],skills:['Compétences & outils','Skills & tools'],availability:['Stage & collaboration','Internship & collaboration'],cv:['Consulter le CV','Read the résumé'],contact:['Entrer en contact','Get in touch'],education:['Formation','Education'],certificates:['Certifications','Certificates'],languages:['Langues & niveaux','Languages & proficiency'],services:['Services proposés','Services'],location:['À distance ou à Dakar','Remote or in Dakar'],timing:['Délais','Timelines'],process:['Méthode de travail','Working process'],pricing:['Budget & devis','Budget & quotes'],hobbies:['En dehors du code','Beyond coding']};
   const questions={profile:['Qui est Elijah ?','Who is Elijah?'],projects:['Quels projets a-t-il réalisés ?','What projects has he built?'],skills:['Quelles sont ses compétences ?','What are his skills?'],availability:['Recherche-t-il un stage ?','Is he looking for an internship?']};
   const label=id=>labels[id]?tr(...labels[id]):projectData().find(p=>p.id===id)?.title || id;
   function projectData(){return all('.proj-card').map((el,i)=>{
     const title=text($('h3',el)), slug=normalize(title).replace(/ /g,'-');
     if(!el.id)el.id='portfolio-project-'+slug;
-    const aliases=[normalize(title),...(normalize(title).includes('votenow')?['votenow','vote isi']:[])];
-    if(normalize(title).includes('al hidaya'))aliases.push('al hidaya','alhidaya');
+    const aliases=[normalize(title),...(normalize(title).includes('votenow')?['votenow','vote isi']:[]),...(el.dataset.aliases?.split(',')||[])];
+    if(normalize(title)==='al hidaya gestion')aliases.push('al hidaya','alhidaya');
     return {id:'project-'+i,title,aliases,description:text($('p:not(.project-role)',el)),role:text($('.project-role',el)),tags:all('.proj-tags span',el).map(text),status:text($('.proj-badge',el)),source:'#'+el.id,url:$('.project-link',el)?.getAttribute('href')};
   });}
   function knowledge(id, tech=[], options={}){
@@ -112,63 +111,61 @@
       default:base.title=tr('Bienvenue','Welcome');base.paragraphs=[tr('Je vous aide à explorer le portfolio : projets, compétences, parcours et collaboration. Choisissez un sujet ou posez votre question.','I can help you explore the portfolio: projects, skills, background and collaboration. Choose a topic or ask a question.')];
     }return base;
   }
-  const dialog=document.createElement('dialog');dialog.id='portfolio-chat';dialog.setAttribute('aria-labelledby','chat-title');document.body.append(dialog);
-  const launcher=document.createElement('button');launcher.type='button';launcher.className='chat-launcher';launcher.setAttribute('aria-haspopup','dialog');launcher.setAttribute('aria-controls',dialog.id);document.body.append(launcher);
-  const heroButton=document.createElement('button');heroButton.type='button';heroButton.className='chat-hero-open';$('.hero-actions')?.append(heroButton);
-  let history=[],previous=null,opener=null,activeMode='recruiter';
-  const modes={
-    recruiter:{label:['Recruteur','Recruiter'],question:['Pourquoi Elijah correspond-il à un stage ?','Why could Elijah fit an internship?'],subject:'availability'},
-    client:{label:['Client','Client'],question:['Quels projets peut-il réaliser ?','What projects can he deliver?'],subject:'projects'},
-    student:{label:['Étudiant','Student'],question:['Quelles technologies utilise-t-il ?','What technologies does he use?'],subject:'skills'}
-  };
-  function open(){opener=document.activeElement;if(!dialog.open)dialog.showModal();document.body.classList.add('chat-is-open');if(innerWidth>700)$('#chat-input',dialog).focus();}
-  launcher.onclick=heroButton.onclick=open;
-  dialog.addEventListener('close',()=>{document.body.classList.remove('chat-is-open');opener?.focus({preventScroll:true});opener=null;});
-  dialog.addEventListener('click',event=>{if(event.target===dialog){const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();}});
+  const make=(tag,className,value)=>{const el=document.createElement(tag);if(className)el.className=className;if(value!==undefined)el.textContent=value;if(tag==='button')el.type='button';return el;};
+  const dialog=make('dialog');dialog.id='portfolio-chat';dialog.setAttribute('aria-labelledby','chat-title');document.body.append(dialog);
+  let history=[],previous=null,opener=null;
+  function open(){opener=document.activeElement;if(!dialog.open)dialog.showModal();document.body.classList.add('dialog-open');if(innerWidth>700)$('#chat-input',dialog).focus();}
+  all('[data-open-guide]').forEach(button=>{button.hidden=false;button.setAttribute('aria-haspopup','dialog');button.addEventListener('click',open);});
+  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');opener?.focus({preventScroll:true});opener=null;});
+  dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();});
   function navigate(event,href){if(!href.startsWith('#'))return;const target=document.getElementById(href.slice(1));if(!target)return;event.preventDefault();opener=null;dialog.close();if(target.classList.contains('proj-card'))document.dispatchEvent(new CustomEvent('portfolio-show-project',{detail:{id:target.id}}));let el=target;while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement;}target.classList.add('is-visible');target.closest('.reveal')?.classList.add('is-visible');target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});historyReplace(href);}
   function historyReplace(href){try{root.history.replaceState(null,'',href);}catch{/* file preview still supports navigation */}}
-  function makeTopic(id,target){const b=document.createElement('button');b.type='button';b.textContent=label(id);b.onclick=()=>ask(questions[id]?tr(...questions[id]):label(id),id);target.append(b);}
-  function renderReply(item){const reply=document.createElement('article');reply.className='chat-message assistant';const who=document.createElement('div');who.className='chat-message-label';who.textContent=tr('Le guide d’Elijah','Elijah’s guide');reply.append(who);
+  const labelForQuestion=id=>questions[id]?tr(...questions[id]):label(id);
+  function topicButton(id){const button=make('button','',label(id));button.onclick=()=>ask(labelForQuestion(id),id);return button;}
+  function renderReply(item){
+    const reply=make('article','chat-message assistant');
+    reply.append(make('div','chat-message-label',tr('Jack','Jack')));
     const results=item.result.ids.length?item.result.ids.map(id=>knowledge(id,item.result.tech,item.result)):[{title:tr('Une précision nécessaire','More information needed'),paragraphs:[tr('Cette information n’est pas précisée dans le portfolio. Elijah pourra vous répondre directement. Vous pouvez aussi explorer les sujets proposés.','This information is not specified in the portfolio. Elijah can answer you directly, or you can explore the suggested topics.')],actions:[{href:$('#contact a[href^="mailto:"]')?.getAttribute('href')||'#contact',title:tr('Contacter Elijah','Contact Elijah')}]}];
-    results.forEach(result=>{const h=document.createElement('h3');h.textContent=result.title;reply.append(h);result.paragraphs.filter(Boolean).forEach(value=>{const p=document.createElement('p');p.textContent=value;reply.append(p);});result.actions.forEach(action=>{const a=document.createElement('a');a.className='chat-source';a.textContent=action.title+' ↗';a.href=action.href;if(action.href.startsWith('#'))a.onclick=e=>navigate(e,action.href);else if(!action.href.startsWith('mailto:')){a.target='_blank';a.rel='noopener';}reply.append(a);});});
-    const copy=document.createElement('button');copy.type='button';copy.className='chat-copy';copy.textContent=tr('Copier la réponse','Copy answer');copy.onclick=async()=>{try{await navigator.clipboard.writeText(results.map(r=>r.title+'\n'+r.paragraphs.join('\n')).join('\n\n'));copy.textContent=tr('Copié ✓','Copied ✓');}catch{copy.textContent=tr('Copie indisponible','Copy unavailable');}};reply.append(copy);return reply;
+    results.forEach(result=>{
+      reply.append(make('h3','',result.title),...result.paragraphs.filter(Boolean).map(value=>make('p','',value)));
+      const links=make('div','chat-sources');
+      result.actions.forEach(action=>{const a=make('a','',action.title);a.href=action.href;if(action.href.startsWith('#'))a.onclick=e=>navigate(e,action.href);else if(!action.href.startsWith('mailto:')){a.target='_blank';a.rel='noopener';a.textContent+=' ↗';}links.append(a);});
+      reply.append(links);
+    });
+    const copy=make('button','chat-copy',tr('Copier la réponse','Copy answer'));
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(results.map(r=>r.title+'\n'+r.paragraphs.join('\n')).join('\n\n'));copy.textContent=tr('Copié ✓','Copied ✓');}catch{copy.textContent=tr('Copie indisponible','Copy unavailable');}};
+    reply.append(copy);return reply;
   }
-  function renderConversation(){const log=$('.chat-messages',dialog);log.replaceChildren();$('.chat-welcome',dialog).hidden=history.length>0;history.forEach(item=>{const el=document.createElement('article');el.className='chat-message user';const label=document.createElement('div');label.className='chat-message-label';label.textContent=tr('Vous','You');const p=document.createElement('p');p.textContent=item.selected?labelForQuestion(item.selected):item.question;el.append(label,p);log.append(el,renderReply(item));});const follow=$('.chat-followups',dialog);follow.replaceChildren();if(history.length){const ids=previous?.ids||[];const next=ids.includes('skills')?['projects','cv','contact']:ids.some(id=>id.startsWith('project-'))||ids.includes('projects')?['skills','cv','contact']:ids.includes('availability')?['cv','projects','contact']:['projects','skills','contact'];next.filter(id=>!ids.includes(id)).forEach(id=>makeTopic(id,follow));}all('.chat-topics button',dialog).forEach(b=>b.classList.toggle('selected',previous?.ids.includes(b.dataset.topic)));}
-  function labelForQuestion(id){return questions[id]?tr(...questions[id]):label(id);}
-  function ask(question,selected){const q=question.trim();if(!q)return;const result=selected?{ids:[selected],tech:[]}:route(q,previous,projectData());history.push({question:q,selected,result});previous=result.ids.length&&result.ids[0]!=='greeting'?result:null;const input=$('#chat-input',dialog);input.value='';input.oninput();$('.chat-sidebar',dialog).classList.remove('is-open');$('.chat-topics-toggle',dialog).setAttribute('aria-expanded','false');renderConversation();$('.chat-messages',dialog).lastElementChild?.scrollIntoView({block:'start',behavior:'instant'});input.focus();}
+  function renderConversation(){
+    const log=$('.chat-messages',dialog);log.replaceChildren();
+    $('.chat-welcome',dialog).hidden=history.length>0;$('.chat-reset',dialog).hidden=!history.length;
+    history.forEach(item=>{const el=make('article','chat-message user');el.append(make('div','chat-message-label',tr('Vous','You')),make('p','',item.selected?labelForQuestion(item.selected):item.question));log.append(el,renderReply(item));});
+    const ids=previous?.ids||[];
+    const next=ids.includes('skills')?['projects','cv','contact']:ids.some(id=>id.startsWith('project-'))||ids.includes('projects')?['skills','cv','contact']:ids.includes('availability')?['cv','projects','contact']:['projects','skills','contact'];
+    $('.chat-followups',dialog).replaceChildren(...(history.length?next.filter(id=>!ids.includes(id)).map(topicButton):[]));
+  }
+  function ask(question,selected){
+    const q=question.trim();if(!q)return;
+    const result=selected?{ids:[selected],tech:[]}:route(q,previous,projectData());
+    history.push({question:q,selected,result});previous=result.ids.length&&result.ids[0]!=='greeting'?result:null;
+    const input=$('#chat-input',dialog);input.value='';input.oninput();renderConversation();
+    $('.chat-messages',dialog).lastElementChild?.previousElementSibling?.scrollIntoView({block:'start',behavior:'instant'});
+    if(innerWidth>700)input.focus();else $('.chat-scroll',dialog).focus({preventScroll:true});
+  }
   function render(){
-    launcher.innerHTML=`<span class="chat-orbit" aria-hidden="true"><i></i><i></i><i></i>${icon}</span><span class="chat-launcher-copy">${tr('Elijah AI','Elijah AI')}<small>${tr('Explorer mon profil','Explore my profile')}</small></span>`;
-    launcher.setAttribute('aria-label',tr('Ouvrir le guide IA d’Elijah','Open Elijah’s AI guide'));
-    heroButton.innerHTML=icon+' '+tr('Explorer avec mon guide','Explore with my guide');
-     dialog.innerHTML=`<div class="chat-shell"><aside class="chat-sidebar" id="chat-sidebar"><a class="chat-brand" href="#accueil">elijah<span>.</span><small>${tr('LE PORTFOLIO, EN CONVERSATION','THE PORTFOLIO, IN CONVERSATION')}</small></a><button class="chat-new" type="button"><span>＋</span>${tr('Nouvelle conversation','New conversation')}</button><p class="chat-section-label">${tr('EXPLORER','EXPLORE')}</p><nav class="chat-topics" id="chat-topic-nav" aria-label="${tr('Sujets de conversation','Conversation topics')}"></nav><div class="chat-sidebar-bottom"><span class="chat-monogram">ED</span><div><strong>Elijah Ismael Diallo</strong><small>${tr('Développement web & réseaux','Web development & networks')}</small></div></div></aside><div class="chat-main"><header class="chat-header"><div><strong id="chat-title">${tr('Le guide d’Elijah','Elijah’s guide')}</strong><span class="chat-mode">${tr('À partir du portfolio','Based on the portfolio')}</span></div><div class="chat-header-actions"><button class="chat-topics-toggle" aria-expanded="false" aria-controls="chat-sidebar" type="button">${tr('Sujets','Topics')}</button><button class="chat-close" type="button" aria-label="${tr('Fermer le guide','Close guide')}">✕</button></div></header><div class="chat-scroll"><div class="chat-welcome"><div class="chat-network" aria-hidden="true"><span class="network-line line-a"></span><span class="network-line line-b"></span><span class="network-line line-c"></span><span class="network-node node-a">WEB</span><span class="network-node node-b">UX</span><span class="network-node node-c">NET</span><span class="network-core">${icon}</span></div><p class="chat-eyebrow">${tr('ELIJAH AI · GUIDE PORTFOLIO','ELIJAH AI · PORTFOLIO GUIDE')}</p><h2>${tr('Explorez son univers.<br><em>À votre manière.</em>','Explore his world.<br><em>Your way.</em>')}</h2><p class="chat-intro">${tr('Un guide visuel pour relier projets, compétences et possibilités de collaboration.','A visual guide connecting projects, skills and collaboration opportunities.')}</p><div class="chat-modes" role="group" aria-label="${tr('Votre objectif','Your goal')}"></div><div class="chat-suggestions"></div></div><div class="chat-messages" role="log" aria-live="polite" aria-label="${tr('Conversation','Conversation')}"></div></div><div class="chat-compose-area"><div class="chat-followups"></div><form class="chat-composer"><label class="sr-only" for="chat-input">${tr('Votre question sur Elijah','Your question about Elijah')}</label><textarea id="chat-input" rows="1" maxlength="1200" placeholder="${tr('Un projet, une compétence, une question…','A project, a skill, a question…')}"></textarea><div class="chat-compose-bottom"><span>${icon}${tr('Réponses issues du portfolio','Answers from the portfolio')}</span><button class="chat-send" type="submit" aria-label="${tr('Envoyer la question','Send question')}" disabled>↑</button></div></form><p class="chat-disclaimer">${tr('Guide local · Réponses prédéfinies · Vos messages restent dans ce navigateur','Local guide · Predefined answers · Your messages stay in this browser')}</p></div></div></div>`;
-    Object.keys(labels).forEach(id=>{makeTopic(id,$('.chat-topics',dialog));$('.chat-topics',dialog).lastChild.dataset.topic=id;});
-    projectData().forEach(p=>{makeTopic(p.id,$('.chat-topics',dialog));$('.chat-topics',dialog).lastChild.dataset.topic=p.id;});
-    ['profile','projects','skills','availability'].forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="suggestion-icon">${['◉','▤','⌘','↗'][i]}</span><strong>${label(id)}</strong><span class="suggestion-question">${labelForQuestion(id)}</span><span class="suggestion-arrow">↗</span>`;b.onclick=()=>ask(labelForQuestion(id),id);$('.chat-suggestions',dialog).append(b);});
-     Object.entries(modes).forEach(([id,mode])=>{const b=document.createElement('button');b.type='button';b.textContent=tr(...mode.label);b.dataset.mode=id;b.className=id===activeMode?'is-active':'';b.onclick=()=>{activeMode=id;all('.chat-modes button',dialog).forEach(x=>x.classList.toggle('is-active',x===b));ask(tr(...mode.question),mode.subject);};$('.chat-modes',dialog).append(b);});
-    $('.chat-brand',dialog).onclick=()=>dialog.close();$('.chat-close',dialog).onclick=()=>dialog.close();
-    $('.chat-topics-toggle',dialog).onclick=e=>{const open=$('.chat-sidebar',dialog).classList.toggle('is-open');e.currentTarget.setAttribute('aria-expanded',String(open));};
-    const input=$('#chat-input',dialog);input.oninput=()=>{$('.chat-send',dialog).disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,130)+'px';};
-    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('.chat-composer',dialog).requestSubmit();}};
-    $('.chat-composer',dialog).onsubmit=e=>{e.preventDefault();ask(input.value);};
-    $('.chat-new',dialog).onclick=()=>{history=[];previous=null;renderConversation();input.value='';input.oninput();$('.chat-sidebar',dialog).classList.remove('is-open');$('.chat-topics-toggle',dialog).setAttribute('aria-expanded','false');input.focus();};renderConversation();
+    dialog.innerHTML=`<header class="dialog-bar"><strong id="chat-title">${tr('Jack, votre guide','Jack, your guide')}</strong><span><button class="chat-reset" type="button" hidden>${tr('Recommencer','Start over')}</button><button class="chat-close" type="button">${tr('Fermer','Close')}</button></span></header>
+      <div class="chat-scroll" tabindex="-1"><div class="chat-welcome"><h2>${tr('Bonjour, moi c’est Jack','Hi, I’m Jack')}</h2><p>${tr('Je connais ce portfolio par cœur : projets, compétences, disponibilité. Par où souhaitez-vous commencer ?','I know this portfolio inside out: projects, skills, availability. Where would you like to start?')}</p><h3>${tr('Sujets','Topics')}</h3><div class="chat-topics"></div><h3>${tr('Projets','Projects')}</h3><div class="chat-topics chat-projects"></div></div><div class="chat-messages" role="log" aria-live="polite" aria-label="Conversation"></div></div>
+      <div class="chat-compose"><div class="chat-followups"></div><form><label class="sr-only" for="chat-input">${tr('Votre question sur Elijah','Your question about Elijah')}</label><textarea id="chat-input" rows="1" maxlength="1200" placeholder="${tr('Votre question…','Your question…')}"></textarea><button class="btn solid" type="submit" disabled>${tr('Envoyer','Send')}</button></form><p>${tr('Réponses prédéfinies, tirées du portfolio. Vos messages restent dans ce navigateur.','Predefined answers, taken from the portfolio. Your messages stay in this browser.')}</p></div>`;
+    $('.chat-topics',dialog).append(...['profile','skills','automation','availability','cv','contact','education','certificates','languages','services','location','timing','process','pricing','hobbies'].map(topicButton));
+    $('.chat-projects',dialog).append(...projectData().map(p=>topicButton(p.id)));
+    const input=$('#chat-input',dialog),form=$('form',dialog);
+    input.oninput=()=>{$('[type=submit]',form).disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight+2,130)+'px';};
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}};
+    form.onsubmit=e=>{e.preventDefault();ask(input.value);};
+    $('.chat-close',dialog).onclick=()=>dialog.close();
+    $('.chat-reset',dialog).onclick=()=>{history=[];previous=null;renderConversation();input.focus();};
+    renderConversation();
   }
-  function refineCockpit(){
-    $('.chat-sidebar',dialog).hidden=true;
-    $('.chat-topics-toggle',dialog).hidden=true;
-    $('.chat-modes',dialog).hidden=true;
-    $('.chat-eyebrow',dialog).textContent=tr('ELJAH / ASSISTANT PORTFOLIO','ELJAH / PORTFOLIO ASSISTANT');
-    $('.chat-welcome h2',dialog).textContent=tr('Faisons les présentations.','Let’s get acquainted.');
-    $('.chat-intro',dialog).textContent=tr('Un aperçu de mon parcours, des projets concrets et ma façon de travailler. Par où souhaitez-vous commencer ?','My background, real projects and how I work. Where would you like to start?');
-    $('#chat-title',dialog).textContent=tr('Eljah / Assistant','Eljah / Assistant');
-    $('.chat-launcher-copy',launcher).firstChild.textContent=tr('Rencontrer Eljah','Meet Eljah');
-    const suggestions=$('.chat-suggestions',dialog);suggestions.replaceChildren();
-    const momentum=projectData().find(p=>normalize(p.title)==='momentum');
-    const entries=[['profile',tr('Mon profil en 30 secondes','My profile in 30 seconds'),tr('Parcours et CV','Background and résumé')],[momentum?.id||'projects','Momentum',tr('Projet en développement','Project in development')],['automation',tr('IA & automatisations','AI & automation'),tr('Ma façon de travailler','How I work')]];
-    entries.forEach(([id,title,subtitle],i)=>{const b=document.createElement('button');b.type='button';const n=document.createElement('span');n.className='cockpit-number';n.textContent='0'+(i+1);const titleEl=document.createElement('strong');titleEl.textContent=title;const small=document.createElement('small');small.textContent=subtitle;b.append(n,titleEl,small);b.onclick=()=>ask(title,id);suggestions.append(b);});
-    const actions=$('.chat-header-actions',dialog);
-    const reset=document.createElement('button');reset.type='button';reset.className='cockpit-reset';reset.textContent=tr('Recommencer','Start over');reset.onclick=()=>$('.chat-new',dialog).click();actions.prepend(reset);
-    const expand=document.createElement('button');expand.type='button';expand.className='cockpit-expand';expand.textContent='⤢';expand.setAttribute('aria-label',tr('Agrandir le panneau','Expand panel'));expand.setAttribute('aria-pressed',String(dialog.classList.contains('is-expanded')));expand.onclick=()=>{const expanded=dialog.classList.toggle('is-expanded');expand.setAttribute('aria-pressed',String(expanded));expand.setAttribute('aria-label',expanded?tr('Réduire le panneau','Reduce panel'):tr('Agrandir le panneau','Expand panel'));};actions.insertBefore(expand,$('.chat-close',dialog));
-  }
-  render();refineCockpit();document.addEventListener('portfolio-language',()=>{render();refineCockpit();});
+  render();document.addEventListener('portfolio-language',render);
   if(new URLSearchParams(location.search).get('assistant')==='1')open();
 })(typeof window!=='undefined'?window:globalThis);

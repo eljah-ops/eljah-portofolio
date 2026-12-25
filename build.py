@@ -4,8 +4,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / 'dist'
-FILES = ('index.html', 'styles.css', 'chatbot.css', 'chatbot.js',
-         'interactions.js', 'portfolio.js', 'project-explorer.js', 'life-cards.js', 'robots.txt')
+FILES = ('index.html', 'styles.css', 'site.js', 'motion.js', 'chatbot.js', 'robots.txt')
 DIRECTORIES = ('assets', 'cv.pdf', 'attestation')
 for name in FILES + DIRECTORIES:
     if not (ROOT / name).exists():
