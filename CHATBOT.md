@@ -1,4 +1,4 @@
-# Jack, le guide du portfolio
+# Kira, le guide du portfolio
 
 Lancer `python3 -m http.server 4173 --bind 127.0.0.1`, puis ouvrir http://localhost:4173/?assistant=1.
 
@@ -12,7 +12,7 @@ Le guide fonctionne entièrement dans le navigateur, sans API, clé, modèle gé
 
 Les liens de source ouvrent les sections repliées, notamment les FAQ et certifications. Les liens de fiches projets déclenchent `portfolio-show-project` avec `{id}` pour réinitialiser les filtres éventuels. Les liens de démonstration et de CV proviennent du DOM. Tous les sujets et projets sont proposés à l’ouverture. Un projet peut recevoir des noms supplémentaires avec `data-aliases` dans `index.html`.
 
-Jack, le compagnon en bas de page, ouvre ce guide. Ses bulles et son animation sont dans `motion.js` ; la croix les coupe pour la visite.
+Kira, le compagnon en bas de page, ouvre ce guide. Ses bulles et son animation sont dans `motion.js` ; la croix les coupe pour la visite.
 
 ## Vérification
 

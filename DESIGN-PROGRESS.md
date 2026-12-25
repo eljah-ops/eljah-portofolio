@@ -8,14 +8,25 @@
 - Tailles réduites à la demande d’Elijah : titre d’accueil 58 px au plus (4vw de 801 à 900 px), titres de section 44 px, texte 16 px (valeurs déclarées, affichées à 92 %). Démonstration et logos : 13 px déclarés au minimum, soit 12 px visibles. Ne pas regonfler.
 - Police : IBM Plex Mono (licence OFL, `assets/fonts`), choisie par Elijah le 25 décembre 2026, hébergée localement ; deux graisses, 400 et 600, `size-adjust` 92 %. Bricolage Grotesque est retirée.
 - Logo : un « E » dessiné comme un câble à trois brins, dont un se branche (`assets/logo/logo.svg`). La photo ne sert plus de favicon.
+- Compagnon : Kira, robot blanc à visière sombre et yeux cyan, remplace Jack à la demande d’Elijah (25 décembre 2026). Dessin original en SVG, inspiré de l’image qu’il a fournie. Ne pas revenir à l’ancien robot corail.
 - Plus d’appel à Google Fonts.
 - Références ouvertes le 25 décembre 2026 : brittanychiang.com (clarté du profil et des projets), bruno-simon.com (fond qui réagit), joshwcomeau.com (personnage et illustration), rauno.me (grand titre, couleur franche). Awwwards répondait par une erreur 502. Principes retenus, aucun code ni visuel repris.
-- Vivant : `motion.js` dessine le fond et le câble (les paires vibrent sous le curseur), fait avancer le graphe des agents avec le défilement (Telegram → Cherif → Sofia et Ibrahima → QA → correction → pull request → Elijah) et anime Jack, le compagnon. Bouton de pause sur l’accueil ; tout s’arrête avec `prefers-reduced-motion` ; la page reste complète sans script.
+- Vivant : `motion.js` dessine le fond et le câble (les paires vibrent sous le curseur), fait avancer le graphe des agents avec le défilement (Telegram → Cherif → Sofia et Ibrahima → QA → correction → pull request → Elijah) et anime Kira, le compagnon. Bouton de pause sur l’accueil ; tout s’arrête avec `prefers-reduced-motion` ; la page reste complète sans script.
 - Fichiers : `index.html` (contenu français), `site.js` (anglais, thème, projets, navigation), `motion.js`, `chatbot.js`, une seule feuille `styles.css`. `tools/make-cable.py` régénère le câble statique et les paires.
 - Projets ajoutés depuis GitHub : Équipe d’agents Artist, Cercle, site de l’école Al Hidaya, Face Studio, calculateur de moyenne. Textes tirés des README, statuts compris.
 - Le guide répond toujours avec des réponses prédéfinies ; aucun modèle n’est appelé.
 
 # Historique
+
+## Kira remplace Jack — 25 décembre 2026
+
+- Nouveau nom et nouveau dessin partout : page, bulle, guide, `CHATBOT.md`. L’image fournie n’est pas dans le dépôt, sa licence est inconnue.
+- Le regard part du centre du visage, quelle que soit la taille affichée.
+
+## Contour de focus et boutons d’accueil — 25 décembre 2026
+
+- Clavier : contour blanc sur la barre, l’accueil et les fonds bleu canard ; double anneau blanc et foncé autour du lien d’évitement ; liseré foncé autour de Jack, contour foncé dans sa bulle.
+- Sous 412 px, les boutons `.hero-actions` sont resserrés (marges de 12 px, texte de 15 px).
 
 ## Passage à IBM Plex Mono — 25 décembre 2026
 
