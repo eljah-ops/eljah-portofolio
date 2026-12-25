@@ -17,6 +17,19 @@
     "ai.s1": "Design",
     "ai.s2": "Orchestrate",
     "ai.s3": "Run",
+    "demo.title": "One mission, from Telegram to pull request",
+    "demo.text": "A scripted example, true to how my team of agents really works.",
+    "demo.skip": "Skip the demo",
+    "demo.trigger": "Trigger",
+    "demo.github": "GitHub",
+    "demo.c1": "I send the mission from Telegram, in writing or by voice.",
+    "demo.c2": "Cherif splits the mission and decides who does what.",
+    "demo.c3": "Sofia designs while Ibrahima codes on an isolated branch.",
+    "demo.c4": "Cherif QA tests independently and finds a defect.",
+    "demo.c5": "The work goes back to Ibrahima, who fixes it.",
+    "demo.c6": "Cherif QA tests again: this time it is approved.",
+    "demo.c7": "A pull request opens, ready for review.",
+    "demo.c8": "I review and decide. No agent ever merges for me.",
     "ai.title": "I don’t just use AI. I orchestrate it.",
     "cert.cybersecurity": "Introduction to Cybersecurity",
     "cert.linux": "Administer a Linux system",
@@ -37,11 +50,6 @@
     "date.ciscoSeptember12": "Cisco Networking Academy · September 12",
     "date.september14": "OpenClassrooms · September 14",
     "date.september3": "OpenClassrooms · September 3",
-    "demo.m1": "Build a landing page",
-    "demo.m2": "Fix a bug",
-    "demo.m3": "Prepare a report",
-    "demo.text": "A scripted demo of how it really works: the orchestrator splits the task, delegates, then an independent agent checks before delivery.",
-    "demo.title": "Give my team of agents a mission",
     "faq.a1": "Showcase sites, simple web apps, setup and hardening of small networks (Cisco, Wi‑Fi, workstations), as well as troubleshooting and maintenance.",
     "faq.a2": "Web development can be done entirely remotely. For network administration (wiring, on-site setup, equipment), I prefer interventions in Dakar and its surroundings.",
     "faq.a3": "It depends on the size of the project: a simple showcase site can take 1 to 2 weeks, while a more complex project or network mission is estimated after analyzing the need.",
@@ -97,6 +105,11 @@
     "notes.role2": "Mentor & project lead — ESTM / Teranga-Dev",
     "notes.text1": "« He is a student with great potential and is highly motivated to learn and create quality projects. He is capable of working in a team and adapting to different situations. »",
     "notes.text2": "« He is a student with great potential and is highly motivated to learn and create quality projects. »",
+    "journey.title": "My journey",
+    "journey.techlab.when": "Since December 2026",
+    "journey.techlab.role": "Head of the Workshops, Mentoring and Projects division",
+    "journey.estm.when": "Ongoing",
+    "journey.estm.role": "Student in Software Engineering and Network Administration",
     "parcours.credly": "View my Credly profile ↗",
     "parcours.label": "Certifications and training. Underlined titles open the certificate.",
     "parcours.title": "Keep learning",
@@ -179,7 +192,7 @@
   const themeToggle = $('#theme-toggle');
   const isDark = () => root.dataset.theme === 'dark';
   const refreshTheme = () => {
-    $('meta[name="theme-color"]').content = isDark() ? '#131c4d' : '#ffc42e';
+    $('meta[name="theme-color"]').content = isDark() ? '#06323a' : '#0a434c';
     themeToggle.textContent = isDark() ? tr('Jour', 'Light') : tr('Nuit', 'Dark');
     themeToggle.setAttribute('aria-label', isDark() ? tr('Jour : activer le thème clair', 'Light: use light theme') : tr('Nuit : activer le thème sombre', 'Dark: use dark theme'));
   };

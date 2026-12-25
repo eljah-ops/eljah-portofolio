@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Elijah Ismael Diallo — Développeur Full Stack &amp; IA à Dakar</title>
   <meta name="description" content="Elijah Ismael Diallo, développeur Full Stack et administrateur réseau à Dakar. Équipe d’agents IA, applications web, contrat intelligent : ses projets, son code et son parcours.">
-  <meta name="theme-color" content="#ffc42e">
+  <meta name="theme-color" content="#0a434c">
   <meta name="author" content="Elijah Ismael Diallo">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://elijahdev.me/">
@@ -62,7 +62,7 @@
   </script>
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=cable-4">
+  <link rel="stylesheet" href="styles.css?v=cable-7">
 </head>
 
 <body>
@@ -111,26 +111,37 @@
           <h2 id="ai-title" data-i18n="ai.title">Je n’utilise pas simplement l’IA. Je l’orchestre.</h2>
           <p data-i18n="ai.intro">Je combine développement, outils IA et automatisations pour transformer des tâches répétitives en processus utiles. Mon rôle : cadrer le besoin, connecter les outils et vérifier le résultat.</p>
         </div>
-        <div class="orchestra" role="group" aria-labelledby="demo-title">
-          <div class="orchestra-side">
-            <h3 id="demo-title" data-i18n="demo.title">Confiez une mission à mon équipe d’agents</h3>
-            <p data-i18n="demo.text">Démonstration scénarisée du fonctionnement réel : l’orchestrateur découpe, délègue, puis un agent indépendant vérifie avant de rendre.</p>
-            <div class="missions">
-              <button type="button" data-mission="site" data-i18n="demo.m1">Créer une page d’accueil</button>
-              <button type="button" data-mission="bug" data-i18n="demo.m2">Corriger un bug</button>
-              <button type="button" data-mission="doc" data-i18n="demo.m3">Préparer un dossier</button>
-            </div>
-            <ol class="orchestra-log" aria-live="polite"></ol>
+      </div>
+      <div class="flow" id="demo" role="group" aria-labelledby="demo-title">
+        <div class="flow-view">
+          <div class="flow-top">
+            <div><h3 id="demo-title" data-i18n="demo.title">Une mission, de Telegram à la pull request</h3>
+            <p data-i18n="demo.text">Exemple scénarisé, fidèle au fonctionnement réel de mon équipe d’agents.</p></div>
+            <a href="#ai-method" data-i18n="demo.skip">Passer la démonstration</a>
           </div>
-          <div class="orchestra-stage">
-            <svg viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <div class="agent" data-agent="moi" style="left:50%;top:10%"><img src="assets/profile/elijah-diallo-560.webp" alt="" width="256" height="256" loading="lazy"><b>Elijah</b><span data-i18n="agent.me">Donne et valide</span></div>
-            <div class="agent" data-agent="cherif" style="left:50%;top:44%"><img src="assets/agents/cherif.webp" alt="" width="256" height="256" loading="lazy"><b>Cherif</b><span data-i18n="agent.cherif">Orchestrateur</span></div>
-            <div class="agent" data-agent="sofia" style="left:16%;top:80%"><img src="assets/agents/sofia.webp" alt="" width="256" height="256" loading="lazy"><b>Sofia</b><span data-i18n="agent.sofia">Design</span></div>
-            <div class="agent" data-agent="ibrahima" style="left:50%;top:80%"><img src="assets/agents/ibrahima.webp" alt="" width="256" height="256" loading="lazy"><b>Ibrahima</b><span data-i18n="agent.ibrahima">Développement</span></div>
-            <div class="agent" data-agent="qa" style="left:84%;top:80%"><img src="assets/agents/qa.webp" alt="" width="256" height="256" loading="lazy"><b>Cherif QA</b><span data-i18n="agent.qa">Vérification</span></div>
+          <div class="flow-map">
+            <svg class="wires" aria-hidden="true"></svg>
+            <button type="button" class="node" data-node="msg" data-step="0" style="--x:8%;--y:50%;--mx:50%;--my:8%"><span class="node-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 3 3 11l6 2.5L21 3ZM9 13.5 12 21l9-18"/></svg></span><span><b>Telegram</b><small data-i18n="demo.trigger">Déclencheur</small></span><span class="node-out"></span><span class="node-bar"></span></button>
+            <button type="button" class="node" data-node="cherif" data-step="1" style="--x:29%;--y:50%;--mx:50%;--my:27%"><img class="node-icon" src="assets/agents/cherif.webp" alt="" width="46" height="46" loading="lazy"><span><b>Cherif</b><small data-i18n="agent.cherif">Orchestrateur</small></span><span class="node-out"></span><span class="node-bar"></span></button>
+            <button type="button" class="node" data-node="sofia" data-step="2" style="--x:50%;--y:18%;--mx:25%;--my:47%"><img class="node-icon" src="assets/agents/sofia.webp" alt="" width="46" height="46" loading="lazy"><span><b>Sofia</b><small data-i18n="agent.sofia">Design</small></span><span class="node-out"></span><span class="node-bar"></span></button>
+            <button type="button" class="node" data-node="ibrahima" data-step="2" style="--x:50%;--y:80%;--mx:72%;--my:47%"><img class="node-icon" src="assets/agents/ibrahima.webp" alt="" width="46" height="46" loading="lazy"><span><b>Ibrahima</b><small data-i18n="agent.ibrahima">Développement</small></span><span class="node-out"></span><span class="node-bar"></span></button>
+            <button type="button" class="node" data-node="qa" data-step="3" style="--x:71%;--y:50%;--mx:50%;--my:68%"><img class="node-icon" src="assets/agents/qa.webp" alt="" width="46" height="46" loading="lazy"><span><b>Cherif QA</b><small data-i18n="agent.qa">Vérification</small></span><span class="node-out"></span><span class="node-bar"></span></button>
+            <button type="button" class="node" data-node="pr" data-step="6" style="--x:92%;--y:20%;--mx:25%;--my:90%"><span class="node-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 7.5v9M18 16.5V9q0-4-4-4h-2"/></svg></span><span><b>Pull request</b><small data-i18n="demo.github">GitHub</small></span><span class="node-out"></span><span class="node-bar"></span></button>
+            <button type="button" class="node" data-node="moi" data-step="7" style="--x:92%;--y:78%;--mx:75%;--my:90%"><img class="node-icon" src="assets/profile/elijah-diallo-560.webp" alt="" width="46" height="46" loading="lazy"><span><b>Elijah</b><small data-i18n="agent.me">Donne et valide</small></span><span class="node-out"></span><span class="node-bar"></span></button>
           </div>
+          <ol class="flow-steps">
+              <li data-i18n="demo.c1">J’envoie la mission depuis Telegram, par écrit ou à la voix.</li>
+              <li data-i18n="demo.c2">Cherif découpe la mission et choisit qui fait quoi.</li>
+              <li data-i18n="demo.c3">Sofia dessine pendant qu’Ibrahima code sur une branche isolée.</li>
+              <li data-i18n="demo.c4">Cherif QA teste sans complaisance et trouve un défaut.</li>
+              <li data-i18n="demo.c5">Le travail repart chez Ibrahima, qui corrige.</li>
+              <li data-i18n="demo.c6">Cherif QA reteste : cette fois, c’est validé.</li>
+              <li data-i18n="demo.c7">Une pull request s’ouvre, prête à être relue.</li>
+              <li data-i18n="demo.c8">Je relis et je décide. Aucun agent ne fusionne à ma place.</li>
+          </ol>
         </div>
+      </div>
+      <div class="wrap" id="ai-method" tabindex="-1">
         <ol class="stages">
           <li><b data-i18n="ai.s1">Concevoir</b><h3 data-i18n="ai.h1">Des automatisations utiles</h3><p data-i18n="ai.p1">Relier des étapes, organiser les échanges entre outils et réduire les manipulations répétitives.</p></li>
           <li><b data-i18n="ai.s2">Orchestrer</b><h3 data-i18n="ai.h2">L’IA avec une direction</h3><p data-i18n="ai.p2">Décomposer un objectif, donner du contexte aux assistants et contrôler leurs productions.</p></li>
@@ -165,7 +176,7 @@
             <p data-i18n="projects.pAgents">Quatre agents IA qui se répartissent une mission, du cadrage à la vérification. Je leur parle sur Telegram, par écrit ou à la voix, et je les suis dans un cockpit web.</p>
             <p class="project-role" data-i18n="projects.roleAgents">Développement du runtime · profils d’agents issus d’un catalogue partagé</p>
             <div class="proj-tags"><span>Python</span><span>FastAPI</span><span>Docker</span><span>Claude API</span><span>MCP</span><span>Qdrant</span></div>
-            <a class="project-link" href="#orchestration" data-i18n="projects.demo">Voir la démonstration</a>
+            <a class="project-link" href="#demo" data-i18n="projects.demo">Voir la démonstration</a>
           </div>
         </article>
         <article id="project-cercle" data-aliases="tontine,stellar" class="proj-card wide flip" data-category="web">
@@ -308,6 +319,13 @@
     </section>
 
     <section id="parcours">
+      <div class="wrap journey">
+        <h2 data-i18n="journey.title">Mon parcours</h2>
+        <ol>
+          <li class="role-row"><p class="when" data-i18n="journey.techlab.when">Depuis décembre 2026</p><div><h3 data-i18n="journey.techlab.role">Responsable du pôle Atelier, mentorat et projet</h3><p class="where">TechLab</p></div></li>
+          <li class="role-row"><p class="when" data-i18n="journey.estm.when">En cours</p><div><h3 data-i18n="journey.estm.role">Étudiant en Génie Logiciel et Administration Réseau</h3><p class="where">ESTM</p></div></li>
+        </ol>
+      </div>
       <div class="wrap split">
         <div>
           <h2 data-i18n="parcours.title">Continuer d’apprendre</h2>
@@ -440,9 +458,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=cable-4" defer></script>
-  <script src="motion.js?v=cable-4" defer></script>
-  <script src="chatbot.js?v=cable-4" defer></script>
+  <script src="site.js?v=cable-7" defer></script>
+  <script src="motion.js?v=cable-7" defer></script>
+  <script src="chatbot.js?v=cable-7" defer></script>
 </body>
 
 </html>

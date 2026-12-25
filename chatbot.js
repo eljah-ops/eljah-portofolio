@@ -19,7 +19,7 @@
     pricing: ['tarif','tarifs','prix','cout','budget','devis','combien','facture','price','pricing','cost','quote'],
     hobbies: ['loisir','loisirs','passion','passions','interet','interets','anime','naruto','football','basket','gaming','hobby','hobbies','interest','interests'],
     projects: ['projet','projets','realisation','realisations','application','applications','project','projects','built','work'],
-    profile: ['profil','presentation','presente','parcours','qui','about','who','background','experience']
+    profile: ['profil','presentation','presente','parcours','qui','about','who','background','experience','techlab','tech lab','mentorat','mentor','mentoring','atelier','ateliers','workshop','workshops','responsable','responsabilite','responsabilites']
   };
   const technologies = ['javascript','typescript','python','django','php','laravel','html','html5','css','css3','sql','mysql','postgresql','react','vue','angular','node','next','figma','git','linux','cisco','docker','render','java','c++','ui','ux','pdf js','github','supabase'];
   const referencesCurrentProject = query => /\b(ce projet|cet outil|cette application|this project|it|dessus)\b/.test(query) || /^(et |and )?(sa|son|ses|its)\b/.test(query);
@@ -89,7 +89,7 @@
     if(faqIds.includes(id)){const el=all('.faq-item')[faqIds.indexOf(id)];if(el){if(!el.id)el.id='portfolio-faq-'+id;base.paragraphs=[text($('p',el))];base.actions=[source('#'+el.id),contactAction];}return base;}
     switch(id){
       case 'automation':base.title=tr('IA & automatisations','AI & automation');base.paragraphs=[tr('Elijah combine développement, outils IA et automatisations : cadrer le besoin, connecter les outils et vérifier le résultat. Il utilise également Docker pour ses environnements conteneurisés.','Elijah combines development, AI tools and automation: defining needs, connecting tools and checking results. He also uses Docker for containerized environments.'),tr('Ce guide fonctionne localement avec les informations publiées ; il ne fait pas appel à un modèle génératif.','This guide uses published information locally; it does not call a generative model.')];base.actions=[source('#orchestration',tr('Découvrir sa démarche','Explore his approach')),contactAction];break;
-      case 'profile':base.paragraphs=all('#profil p[data-i18n]').slice(0,2).map(text);base.actions=[source('#profil'),cvAction];break;
+      case 'profile':base.paragraphs=[...all('.role-row').map(el=>['h3','.where','.when'].map(s=>text($(s,el))).join(' — ')),...all('#profil p[data-i18n]').slice(0,2).map(text)];base.actions=[source('#parcours'),cvAction];break;
       case 'skills':{
         const tags=all('.sf-hard-tags > *').map(text);
         const missing=tech.filter(t=>!tags.some(tag=>normalize(tag).split(' ').includes(t)));

@@ -59,7 +59,7 @@
     const line = new Path2D();
     for (let x = from; x < to; x += 7) line.lineTo(x, wireY(i, x, t));
     line.lineTo(to, wireY(i, to, t));
-    g.strokeStyle = '#101a3c'; g.lineWidth = 11; g.stroke(line);
+    g.strokeStyle = '#06282e'; g.lineWidth = 11; g.stroke(line);
     g.strokeStyle = striped ? '#fff' : COLORS[pair]; g.lineWidth = 8; g.stroke(line);
     if (striped) { g.lineCap = 'butt'; g.setLineDash([9, 15]); g.strokeStyle = COLORS[pair]; g.stroke(line); g.setLineDash([]); g.lineCap = 'round'; }
   };
@@ -75,14 +75,14 @@
     // Les paquets de données remontent les brins vers la fiche
     packets.forEach(p => {
       const y = wireY(p.wire, p.x, t);
-      g.beginPath(); g.arc(p.x, y, 8, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#101a3c'; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.arc(p.x, y, 8, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#06282e'; g.lineWidth = 3; g.stroke();
     });
     const sway = 5 * Math.sin(t * .9), end = size.width + 60;
     const jacket = dy => { g.beginPath(); g.moveTo(J, 151 + dy); g.bezierCurveTo(J + (end - J) * .35, 151 + dy, J + (end - J) * .5, 200 + sway + dy, end, 128 + dy); };
     jacket(0); g.strokeStyle = jacketColor; g.lineWidth = 66; g.stroke();
     jacket(-17); g.strokeStyle = '#ffffff59'; g.lineWidth = 7; g.stroke();
     // Fiche RJ45
-    g.strokeStyle = '#101a3c'; g.lineWidth = 4; g.fillStyle = '#e9f1ffcc';
+    g.strokeStyle = '#06282e'; g.lineWidth = 4; g.fillStyle = '#e6f4f2cc';
     g.beginPath(); g.moveTo(120, 62); g.lineTo(270, 40); g.lineTo(270, 62); g.fill(); g.stroke();
     g.beginPath(); g.roundRect(50, 62, 230, 176, 9); g.fill(); g.stroke();
     for (let i = 0; i < 8; i++) {
@@ -148,73 +148,114 @@
     toggle.hidden = false;
     toggle.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
     last = 0; schedule();
+    syncFlow();
   };
   toggle.addEventListener('click', () => { paused = !paused; store('motion', paused ? 'off' : 'on'); syncMotion(); });
   reduced.addEventListener('change', () => { paused = reduced.matches; syncMotion(); });
 
-  /* ---------- Démonstration des agents ---------- */
-  const stage = $('.orchestra-stage');
-  const log = $('.orchestra-log');
-  const svg = $('svg', stage);
-  const AT = { moi: [300, 60], cherif: [300, 236], sofia: [96, 424], ibrahima: [300, 424], qa: [504, 424] };
-  const EDGES = [['moi', 'cherif', 'orange'], ['cherif', 'sofia', 'green'], ['cherif', 'ibrahima', 'blue'], ['cherif', 'qa', 'brown'], ['ibrahima', 'qa', 'blue']];
-  const route = (a, b) => { const [ax, ay] = AT[a], [bx, by] = AT[b]; return ay === by ? `M${ax} ${ay}C${ax + 60} ${ay + 86} ${bx - 60} ${by + 86} ${bx} ${by}` : `M${ax} ${ay}C${ax} ${(ay + by) / 2} ${bx} ${(ay + by) / 2} ${bx} ${by}`; };
-  svg.innerHTML = EDGES.map(([a, b]) => `<path data-edge="${a}-${b}" d="${route(a, b)}"/>`).join('') + '<g></g>';
-  const S = (from, to, fr, en) => ({ from, to, fr, en });
-  const start = S('moi', ['cherif'], 'Elijah confie la mission à Cherif', 'Elijah gives Cherif the mission');
-  const close = [S('qa', ['cherif'], 'Cherif QA : validé', 'Cherif QA: approved'), S('cherif', ['moi'], 'Cherif fait la synthèse, Elijah décide de la suite', 'Cherif sums up, Elijah decides what comes next')];
-  const MISSIONS = {
-    site: [start, S('cherif', ['sofia', 'ibrahima'], 'Cherif découpe : maquette pour Sofia, code pour Ibrahima', 'Cherif splits it: mockup for Sofia, code for Ibrahima'), S('ibrahima', ['qa'], 'Ibrahima livre sur une branche isolée', 'Ibrahima delivers on an isolated branch'), S('qa', ['ibrahima'], 'Cherif QA : à corriger, le menu déborde sur mobile', 'Cherif QA: needs fixing, the menu overflows on mobile'), S('ibrahima', ['qa'], 'Ibrahima corrige, nouveau test', 'Ibrahima fixes it, new test'), ...close],
-    bug: [start, S('cherif', ['ibrahima'], 'Cherif confie le bug à Ibrahima', 'Cherif hands the bug to Ibrahima'), S('ibrahima', ['qa'], 'Ibrahima écrit un test, corrige et livre', 'Ibrahima writes a test, fixes and delivers'), ...close],
-    doc: [start, S('cherif', ['sofia', 'ibrahima'], 'Cherif répartit : mise en page et recherche', 'Cherif shares it out: layout and research'), S('sofia', ['cherif'], 'Sofia rend la mise en page', 'Sofia returns the layout'), S('cherif', ['qa'], 'Le document part en relecture', 'The document goes to review'), ...close]
+  /* ---------- Démonstration des agents : le défilement fait avancer l'exécution ---------- */
+  const flow = $('.flow');
+  const map = $('.flow-map', flow);
+  const wires = $('.wires', map);
+  const stepsList = $('.flow-steps', flow);
+  const captions = $$('li', stepsList);
+  const nodes = Object.fromEntries($$('.node', map).map(el => [el.dataset.node, el]));
+  const STEPS = captions.length;
+  // Liaisons : départ, arrivée, étape pendant laquelle le message circule
+  const LINKS = [['msg', 'cherif', 1], ['cherif', 'sofia', 2], ['cherif', 'ibrahima', 2], ['sofia', 'qa', 3], ['ibrahima', 'qa', 3], ['qa', 'ibrahima', 4], ['ibrahima', 'qa', 5], ['qa', 'pr', 6], ['pr', 'moi', 7]];
+  // Passages de chaque nœud : étape, pendant, après, état final
+  const VISITS = {
+    msg: [[0, ['« Page tarifs »', '“Pricing page”'], ['Mission envoyée', 'Mission sent']]],
+    cherif: [[1, ['Découpe la mission…', 'Splitting the mission…'], ['2 tâches confiées', '2 tasks assigned']]],
+    sofia: [[2, ['Dessine la page…', 'Designing the page…'], ['Maquette prête', 'Mockup ready']]],
+    ibrahima: [[2, ['Code sur sa branche…', 'Coding on a branch…'], ['Page livrée', 'Page delivered']], [4, ['Corrige le menu…', 'Fixing the menu…'], ['Correctif livré', 'Fix delivered']]],
+    qa: [[3, ['Teste mobile et bureau…', 'Testing mobile and desktop…'], ['Menu à corriger', 'Menu needs fixing'], 'fix'], [5, ['Reteste…', 'Testing again…'], ['Validé', 'Approved']]],
+    pr: [[6, ['Ouverture…', 'Opening…'], ['Prête à relire', 'Ready for review']]],
+    moi: [[7, ['Relit le travail…', 'Reviewing the work…'], ['Décision prise', 'Decision made']]]
   };
-  let run = 0;
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const light = names => $$('.agent', stage).forEach(el => el.classList.toggle('active', names.includes(el.dataset.agent)));
-  const send = (from, to, duration) => {
-    const edge = $(`[data-edge="${from}-${to}"]`, svg) || $(`[data-edge="${to}-${from}"]`, svg);
-    const back = !edge.dataset.edge.startsWith(from + '-');
-    edge.classList.add('on');
-    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    dot.setAttribute('r', 11);
-    svg.lastElementChild.append(dot);
-    const length = edge.getTotalLength(), t0 = performance.now();
-    return new Promise(resolve => {
-      const move = now => {
-        const p = ease((now - t0) / duration), at = edge.getPointAtLength(length * (back ? 1 - p : p));
-        dot.setAttribute('cx', at.x); dot.setAttribute('cy', at.y);
-        if (p < 1) requestAnimationFrame(move); else { dot.remove(); resolve(); }
-      };
-      requestAnimationFrame(move);
-    });
-  };
-  const play = async name => {
-    const id = ++run;
-    hush();
-    $$('[data-mission]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mission === name)));
-    log.replaceChildren(); svg.lastElementChild.replaceChildren();
-    $$('path', svg).forEach(path => path.classList.remove('on'));
-    const instant = paused || reduced.matches;
-    for (const step of MISSIONS[name]) {
-      light([step.from]);
-      const li = document.createElement('li');
-      li.textContent = tr(step.fr, step.en);
-      log.append(li);
-      if (instant) step.to.forEach(to => ($(`[data-edge="${step.from}-${to}"]`, svg) || $(`[data-edge="${to}-${step.from}"]`, svg)).classList.add('on'));
-      else { await Promise.all(step.to.map(to => send(step.from, to, 950))); if (id !== run) return; light(step.to); await wait(650); if (id !== run) return; }
-    }
-    light(['moi']);
-    if (innerWidth >= 800) say(tr('Mission terminée. À vous d’en lancer une autre ?', 'Mission complete. Want to launch another one?'));
-  };
-  $$('[data-mission]').forEach(button => { button.setAttribute('aria-pressed', 'false'); button.addEventListener('click', () => play(button.dataset.mission)); });
+  const TRAVEL = .4; // part de l'étape où le message voyage, avant que le nœud travaille
+  let lines = [], shown = 0, target = 0, flowFrame = 0;
 
-  // Une première mission se joue seule à l'arrivée sur la section
-  const first = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    first.disconnect();
-    if (!run && !paused && innerWidth >= 800) play('site');
-  }, { threshold: .6 });
-  first.observe(stage);
+  const buildWires = () => {
+    const w = map.clientWidth, h = map.clientHeight, across = innerWidth > 1020;
+    wires.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const at = name => {
+      const el = nodes[name], x = el.offsetLeft, y = el.offsetTop, hw = el.offsetWidth / 2, hh = el.offsetHeight / 2;
+      return { x, y, l: x - hw, r: x + hw, t: y - hh, b: y + hh };
+    };
+    lines = LINKS.map(([from, to, step]) => {
+      const a = at(from), b = at(to);
+      let d;
+      if (step === 4) d = across
+        ? `M${a.x} ${a.b}C${a.x} ${b.b + 34} ${b.x + 60} ${b.b + 38} ${b.x} ${b.b}`
+        : `M${a.r} ${a.y}C${b.r + 26} ${a.y} ${b.r + 22} ${b.y + 40} ${b.r} ${b.y}`;
+      else if (from === 'pr') d = across ? `M${a.x} ${a.b}L${b.x} ${b.t}` : `M${a.r} ${a.y}L${b.l} ${b.y}`;
+      else if (across) { const c = Math.max(24, (b.l - a.r) / 2); d = `M${a.r} ${a.y}C${a.r + c} ${a.y} ${b.l - c} ${b.y} ${b.l} ${b.y}`; }
+      else { const c = (b.t - a.b) / 2; d = `M${a.x} ${a.b}C${a.x} ${a.b + c} ${b.x} ${b.t - c} ${b.x} ${b.t}`; }
+      return { step, d };
+    });
+    wires.innerHTML = lines.map(({ d }) => `<path d="${d}"/>`).join('') + lines.map(({ d }) => `<path class="live" pathLength="1" stroke-dasharray="1 2" d="${d}"/>`).join('') + lines.map(() => '<circle r="8"/>').join('');
+    const live = $$('.live', wires), dots = $$('circle', wires);
+    lines.forEach((line, i) => Object.assign(line, { path: live[i], dot: dots[i], length: live[i].getTotalLength() }));
+  };
+  const renderFlow = p => {
+    lines.forEach(({ step, path, dot, length }) => {
+      const t = ease((p - step) / TRAVEL), moving = t > 0 && t < 1;
+      path.style.visibility = t > 0 ? '' : 'hidden';
+      path.style.strokeDashoffset = 1 - t;
+      dot.style.visibility = moving ? '' : 'hidden';
+      if (moving) { const point = path.getPointAtLength(length * t); dot.setAttribute('cx', point.x); dot.setAttribute('cy', point.y); }
+    });
+    Object.entries(VISITS).forEach(([name, visits]) => {
+      let state = 'wait', text = ['En attente', 'Waiting'], work = 0;
+      visits.forEach(([step, during, after, end = 'ok']) => {
+        const start = step ? step + TRAVEL : 0;
+        if (p < start) return;
+        work = Math.min(1, (p - start) / (step + .95 - start));
+        [state, text] = work < 1 ? ['run', during] : [end, after];
+      });
+      const el = nodes[name], out = $('.node-out', el), label = tr(...text);
+      el.dataset.state = state;
+      el.style.setProperty('--p', work);
+      if (out.textContent !== label) out.textContent = label;
+    });
+    const now = Math.min(STEPS - 1, Math.floor(p));
+    captions.forEach((li, i) => li.classList.toggle('now', i === now));
+    stepsList.style.setProperty('--done', p / STEPS);
+  };
+  const scrubbing = () => flow.classList.contains('scrub');
+  const range = () => flow.offsetHeight - innerHeight;
+  const flowTick = () => {
+    flowFrame = 0;
+    // Léger amorti : le graphe suit la molette sans à-coups
+    shown += (target - shown) * .16;
+    if (Math.abs(target - shown) < .004) shown = target;
+    renderFlow(shown);
+    if (shown !== target) flowFrame = requestAnimationFrame(flowTick);
+  };
+  const readScroll = () => {
+    if (!scrubbing()) return;
+    target = Math.min(1, Math.max(0, -flow.getBoundingClientRect().top / range())) * STEPS;
+    if (target !== shown && !flowFrame) flowFrame = requestAnimationFrame(flowTick);
+  };
+  // Sans animation ou sur un écran trop bas : graphe terminé et étapes en liste
+  function syncFlow() {
+    flow.classList.toggle('scrub', !paused && innerHeight >= 540);
+    buildWires();
+    if (!scrubbing()) { shown = target = STEPS; }
+    renderFlow(shown);
+    readScroll();
+  }
+  Object.values(nodes).forEach(el => el.addEventListener('click', () => {
+    if (!scrubbing()) return;
+    const top = scrollY + flow.getBoundingClientRect().top;
+    scrollTo({ top: top + range() * (Number(el.dataset.step) + .75) / STEPS });
+  }));
+  addEventListener('scroll', readScroll, { passive: true });
+  new ResizeObserver(syncFlow).observe(map);
+  // Un nœud change de hauteur avec son texte : on recale les liaisons
+  const nodeSizes = new ResizeObserver(() => { buildWires(); renderFlow(shown); });
+  Object.values(nodes).forEach(el => nodeSizes.observe(el));
 
   /* ---------- Jack, le compagnon ---------- */
   const jack = $('.jack');
@@ -240,7 +281,7 @@
     pupils.style.transform = `translate(${dx / d * reach}px,${dy / d * reach}px)`;
   }, { passive: true });
   const LINES = {
-    orchestration: ['Choisissez une mission : l’équipe se met au travail.', 'Pick a mission and the team gets to work.'],
+    orchestration: ['Faites défiler : la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],
     projets: ['Un projet vous intrigue ? Je peux vous en dire plus.', 'Curious about a project? I can tell you more.'],
     'savoir-faire': ['Touchez une technologie soulignée pour voir où elle sert.', 'Tap an underlined technology to see where it is used.'],
     contact: ['Elijah répond par email ou par téléphone.', 'You can reach Elijah by email or phone.']
@@ -264,6 +305,6 @@
     lastY = scrollY;
   }, { passive: true });
 
-  document.addEventListener('portfolio-language', () => { syncMotion(); hush(); ++run; log.replaceChildren(); svg.lastElementChild.replaceChildren(); light([]); });
+  document.addEventListener('portfolio-language', () => { syncMotion(); hush(); });
   syncMotion(); paint();
 })();

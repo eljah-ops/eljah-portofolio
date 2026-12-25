@@ -68,7 +68,7 @@ def tile(pair):
     f = lambda x: 10 - 5 * cos(2 * pi * x / p)
     g = lambda x: 10 + 5 * cos(2 * pi * x / p)
     white = f'<path d="{path(g, -4, p + 4, 2)}" stroke="#fff" stroke-width="5"/><path d="{path(g, -4, p + 4, 2)}" stroke="{COL[pair]}" stroke-width="5" stroke-dasharray="6 8"/>'
-    edge = lambda d: f'<path d="{d}" stroke="#101a3c" stroke-width="7"/>'
+    edge = lambda d: f'<path d="{d}" stroke="#06282e" stroke-width="7"/>'
     over = path(f, 14, 42, 2)
     solid = lambda d: f'<path d="{d}" stroke="{COL[pair]}" stroke-width="5"/>'
     full = path(f, -4, p + 4, 2)
