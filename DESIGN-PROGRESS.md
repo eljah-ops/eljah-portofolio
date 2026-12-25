@@ -3,6 +3,7 @@
 ## Direction actuelle — « Du code jusqu’au câble » — 25 décembre 2026
 
 - Idée : un câble réseau T568B relie tout. Bleu canard (accueil, contact, texte), corail (actions, gaine du câble), vert d’eau très clair (orchestration), et les quatre paires orange, verte, bleue et brune pour ranger les compétences. Remplace le fond étoilé violet adapté d’Abhishekworks et la direction ivoire/cuivre : ne pas y revenir. La première palette jaune, marine et cobalt a été refusée par Elijah.
+- Accueil : la gaine sort de la photo et ses quatre paires se branchent sur les quatre agents ; missions et résultats circulent dans les fils. Remplace la fiche RJ45 seule, qui évoquait surtout le réseau.
 - Police : Bricolage Grotesque variable (licence OFL, `assets/fonts`), hébergée localement ; choisie après comparaison avec Mona Sans, Hubot Sans, Funnel, Host Grotesk et Familjen Grotesk sur le vrai titre. Archivo est retirée.
 - Logo : un « E » dessiné comme un câble à trois brins, dont un se branche (`assets/logo/logo.svg`). La photo ne sert plus de favicon.
 - Plus d’appel à Google Fonts.

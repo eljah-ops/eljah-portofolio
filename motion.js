@@ -15,81 +15,116 @@
   const field = $('.field-canvas');
   const box = $('.cable');
   const cable = $('canvas', box);
+  const photo = $('.hero-photo');
+  const crew = $$('[data-crew]', box);
   const COLORS = { orange: '#f26a1b', green: '#12925a', blue: '#2f6df6', brown: '#8a4b2a' };
-  // Brochage T568B : [paire, rayé]
-  const PINS = [['orange', 1], ['orange', 0], ['green', 1], ['blue', 0], ['blue', 1], ['green', 0], ['brown', 1], ['brown', 0]];
-  const PAIR_Y = { orange: 62, green: 122, blue: 182, brown: 242 };
-  const JACKET_Y = { orange: 136, green: 146, blue: 156, brown: 166 };
+  const LIT = { orange: '#ff8a3d', green: '#22c77f', blue: '#6d9bff', brown: '#c98456' };
   const pointer = { x: -9999, y: -9999 };
   const plucks = [];
-  let packets = [], size = {}, visible = true, frame = 0, tint = '', jacketColor = '', last = 0, clock = 0;
+  let packets = [], pairs = [], size = {}, visible = true, frame = 0, tint = '', jacketColor = '', last = 0, clock = 0, nextJob = .6, chosen = '';
 
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  const cubic = (p, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]); };
+  // La gaine sort de la photo ; chaque paire torsadée se branche sur un agent
   const measure = () => {
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    const h = hero.getBoundingClientRect(), c = box.getBoundingClientRect();
+    const h = hero.getBoundingClientRect(), c = box.getBoundingClientRect(), f = photo.getBoundingClientRect();
     [[field, h], [cable, c]].forEach(([canvas, rect]) => {
       canvas.width = Math.round(rect.width * ratio);
       canvas.height = Math.round(rect.height * ratio);
     });
-    const scale = c.height / 300;
-    const width = c.width / scale;
-    size = { ratio, w: h.width, h: h.height, scale, width, jacket: Math.min(1086, width * .8), top: c.top - h.top };
+    const narrow = innerWidth <= 800;
+    const photoX = f.left - c.left, photoY = f.bottom - c.top;
+    const mouth = narrow ? [c.width / 2, 34] : [photoX + 6, 78];
+    const exit = [photoX + f.width * .5, photoY - 24];
+    size = { ratio, w: h.width, h: h.height, cw: c.width, ch: c.height, top: c.top - h.top, narrow, mouth, wire: narrow ? 5 : 7, twist: narrow ? 5.5 : 8, period: narrow ? 46 : 78,
+      jacket: narrow ? [exit, [exit[0], 20], [mouth[0], -14], mouth] : [exit, [exit[0], 128], [mouth[0] + 110, 82], mouth] };
+    pairs = crew.map((el, i) => {
+      const r = el.getBoundingClientRect(), to = [r.left - c.left + r.width / 2, el.offsetTop + el.offsetParent.offsetTop - 7];
+      const from = narrow ? [mouth[0] + (i - 1.5) * 8, mouth[1]] : [mouth[0], mouth[1] + (i - 1.5) * 10];
+      const level = 12 + i * 28;
+      const curve = narrow ? [from, [from[0], from[1] + 44], [to[0], to[1] - 48], to] : [from, [from[0] - (from[0] - to[0]) * .42, level - 8], [to[0], level - 14], to];
+      const points = [];
+      let length = 0;
+      for (let k = 0; k <= 90; k++) {
+        const p = cubic(curve, k / 90), q = cubic(curve, Math.min(1, k / 90 + .004)), o = cubic(curve, Math.max(0, k / 90 - .004));
+        const dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1;
+        if (k) length += Math.hypot(p[0] - points[k - 1].x, p[1] - points[k - 1].y);
+        points.push({ x: p[0], y: p[1], nx: -dy / d, ny: dx / d, at: length });
+      }
+      return { el, color: el.dataset.pair, points, length };
+    });
     const styles = getComputedStyle(root);
     tint = styles.getPropertyValue('--on-hero').trim();
     jacketColor = styles.getPropertyValue('--jacket').trim();
   };
-  // Hauteur d'un brin à l'abscisse x, en unités du dessin (300 de haut)
-  const wireY = (i, x, t) => {
-    const [pair, striped] = PINS[i];
-    const u = x * 1086 / size.jacket;
-    const pin = 87 + i * 18;
-    const free = ease((u - 280) / 260) * (1 - ease((u - 860) / 230));
-    let y = pin + (PAIR_Y[pair] - pin) * ease((u - 330) / 230) + (JACKET_Y[pair] - PAIR_Y[pair]) * ease((u - 760) / 330);
-    y += 9 * ease((u - 440) / 130) * Math.sin(2 * Math.PI * u / 92 + (striped ? Math.PI : 0));
-    y += free * 5 * Math.sin(t * 1.1 + u * .008 + PAIR_Y[pair]);
-    for (const p of plucks) {
-      const age = t - p.t;
-      if (p.pair === pair) y += free * p.power * Math.exp(-age * 2.2 - ((x - p.x) / 130) ** 2) * Math.cos(age * 19);
-    }
+  // Écart de la paire autour de son tracé : balancement et vibration
+  const drift = (pair, p, t) => {
+    const u = p.at / pair.length, hold = Math.sin(Math.PI * u);
+    let y = hold * 3.5 * Math.sin(t * 1.2 + u * 5 + pair.length);
+    for (const k of plucks) if (k.pair === pair.color) y += hold * k.power * Math.exp(-(t - k.t) * 2.4 - ((p.at - k.at) / 90) ** 2) * Math.cos((t - k.t) * 20);
     return y;
   };
-  const drawWire = (g, i, from, to, t) => {
-    const [pair, striped] = PINS[i];
-    const line = new Path2D();
-    for (let x = from; x < to; x += 7) line.lineTo(x, wireY(i, x, t));
-    line.lineTo(to, wireY(i, to, t));
-    g.strokeStyle = '#06282e'; g.lineWidth = 11; g.stroke(line);
-    g.strokeStyle = striped ? '#fff' : COLORS[pair]; g.lineWidth = 8; g.stroke(line);
-    if (striped) { g.lineCap = 'butt'; g.setLineDash([9, 15]); g.strokeStyle = COLORS[pair]; g.stroke(line); g.setLineDash([]); g.lineCap = 'round'; }
+  const drawPair = (g, pair, t) => {
+    const { wire, twist, period } = size, on = pair.el.dataset.crew === chosen;
+    const strand = side => pair.points.map(p => {
+      const wind = Math.min(1, p.at / 30, (pair.length - p.at) / 22) * twist;
+      const off = drift(pair, p, t) + side * wind * Math.sin(2 * Math.PI * p.at / period);
+      return [p.x + p.nx * off, p.y + p.ny * off, p.at];
+    });
+    const a = strand(1), b = strand(-1);
+    const path = pts => { const line = new Path2D(); pts.forEach(([x, y]) => line.lineTo(x, y)); return line; };
+    const tone = (on ? LIT : COLORS)[pair.color];
+    const lay = (line, striped, dash) => {
+      g.lineCap = 'round'; g.setLineDash([]);
+      g.strokeStyle = '#06282e'; g.lineWidth = wire + 3; g.stroke(line);
+      g.strokeStyle = striped ? '#fff' : tone; g.lineWidth = wire; g.stroke(line);
+      if (striped) { g.lineCap = 'butt'; g.setLineDash([wire * 1.1, wire * 1.9]); g.lineDashOffset = -dash; g.strokeStyle = tone; g.stroke(line); g.setLineDash([]); g.lineDashOffset = 0; }
+    };
+    g.globalAlpha = chosen && !on ? .32 : 1;
+    if (on) { g.strokeStyle = LIT[pair.color] + '55'; g.lineWidth = wire * 4.6; g.lineCap = 'round'; g.stroke(path(pair.points.map(p => { const d = drift(pair, p, t); return [p.x + p.nx * d, p.y + p.ny * d]; }))); }
+    lay(path(b), true, 0); lay(path(a), false);
+    // Un croisement sur deux, le brin rayé repasse devant : c'est la torsade
+    for (let from = period * .75; from + period * .5 < pair.length; from += period) {
+      const part = b.filter(p => p[2] >= from + 3 && p[2] <= from + period * .5 - 3);
+      if (part.length > 2) lay(path(part), true, 0);
+    }
+    g.globalAlpha = 1;
   };
   const drawCable = t => {
     const g = cable.getContext('2d');
-    const k = size.ratio * size.scale, J = size.jacket;
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.clearRect(0, 0, size.width, 300);
-    g.lineCap = g.lineJoin = 'round';
-    PINS.forEach((_, i) => drawWire(g, i, 210, J + 14, t));
-    const turn = J / 1086;
-    PINS.forEach(([, striped], i) => { if (!striped) for (let u = 506; u + 46 < 1086; u += 92) drawWire(g, i, (u + 5) * turn, (u + 41) * turn, t); });
-    // Les paquets de données remontent les brins vers la fiche
-    packets.forEach(p => {
-      const y = wireY(p.wire, p.x, t);
-      g.beginPath(); g.arc(p.x, y, 8, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#06282e'; g.lineWidth = 3; g.stroke();
+    g.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
+    g.clearRect(0, 0, size.cw, size.ch);
+    g.lineJoin = 'round';
+    pairs.forEach(pair => drawPair(g, pair, t));
+    packets.forEach(({ pair, s, back }) => {
+      const p = pair.points[Math.round(Math.min(1, Math.max(0, s)) * 90)], d = drift(pair, p, t);
+      g.beginPath(); g.arc(p.x + p.nx * d, p.y + p.ny * d, size.narrow ? 6 : 7.5, 0, 7);
+      g.fillStyle = back ? '#9df5e3' : '#fff'; g.fill(); g.strokeStyle = '#06282e'; g.lineWidth = 3; g.stroke();
     });
-    const sway = 5 * Math.sin(t * .9), end = size.width + 60;
-    const jacket = dy => { g.beginPath(); g.moveTo(J, 151 + dy); g.bezierCurveTo(J + (end - J) * .35, 151 + dy, J + (end - J) * .5, 200 + sway + dy, end, 128 + dy); };
-    jacket(0); g.strokeStyle = jacketColor; g.lineWidth = 66; g.stroke();
-    jacket(-17); g.strokeStyle = '#ffffff59'; g.lineWidth = 7; g.stroke();
-    // Fiche RJ45
-    g.strokeStyle = '#06282e'; g.lineWidth = 4; g.fillStyle = '#e6f4f2cc';
-    g.beginPath(); g.moveTo(120, 62); g.lineTo(270, 40); g.lineTo(270, 62); g.fill(); g.stroke();
-    g.beginPath(); g.roundRect(50, 62, 230, 176, 9); g.fill(); g.stroke();
-    for (let i = 0; i < 8; i++) {
-      const lit = packets.some(p => p.wire === i && p.x < 235);
-      g.fillStyle = lit ? '#fff' : '#e2a100'; g.fillRect(62, 83 + i * 18, 58, 8);
-    }
-    g.globalAlpha = .45; g.lineWidth = 3; g.beginPath(); g.moveTo(210, 64); g.lineTo(210, 236); g.moveTo(138, 64); g.lineTo(138, 236); g.stroke(); g.globalAlpha = 1;
+    const [e, c1, c2, m] = size.jacket, w = size.narrow ? 38 : 48;
+    const jacket = () => { g.beginPath(); g.moveTo(...e); g.bezierCurveTo(...c1, ...c2, ...m); };
+    g.lineCap = 'butt';
+    jacket(); g.strokeStyle = '#06282e'; g.lineWidth = w + 5; g.stroke();
+    jacket(); g.strokeStyle = jacketColor; g.lineWidth = w; g.stroke();
+    // Bague au bout de la gaine
+    g.fillStyle = '#e2603f'; g.strokeStyle = '#06282e'; g.lineWidth = 2.5; g.beginPath();
+    if (size.narrow) g.roundRect(m[0] - w / 2 - 3, m[1] - 6, w + 6, 14, 5); else g.roundRect(m[0] - 8, m[1] - w / 2 - 3, 15, w + 6, 5);
+    g.fill(); g.stroke();
+  };
+  // Une mission part vers l'agent, il travaille, le résultat revient
+  const dispatch = pair => { if (!packets.some(p => p.pair === pair)) packets.push({ pair, s: 0, back: false, hold: 0 }); };
+  const runJobs = dt => {
+    nextJob -= dt;
+    if (nextJob <= 0) { dispatch(pairs[Math.floor(Math.random() * pairs.length)]); nextJob = .7 + Math.random() * .8; }
+    packets = packets.filter(p => {
+      const step = dt * (size.narrow ? 150 : 330) / p.pair.length;
+      if (p.back) { p.s -= step; return p.s > 0; }
+      if (p.s < 1) { p.s += step; if (p.s >= 1) p.pair.el.classList.add('busy'); return true; }
+      p.hold += dt;
+      if (p.hold > .8) { p.back = true; p.pair.el.classList.remove('busy'); }
+      return true;
+    });
   };
   const drawField = t => {
     const g = field.getContext('2d');
@@ -114,9 +149,7 @@
     frame = 0;
     const dt = Math.min(.05, (now - last) / 1000 || 0);
     last = now; clock += dt;
-    packets.forEach(p => { p.x -= p.speed * dt; });
-    packets = packets.filter(p => p.x > 125);
-    if (packets.length < 6 && Math.random() < dt * 1.6) packets.push({ wire: Math.floor(Math.random() * 8), x: size.jacket, speed: 190 + Math.random() * 170 });
+    runJobs(dt);
     while (plucks.length && clock - plucks[0].t > 2.5) plucks.shift();
     drawField(clock); drawCable(clock);
     schedule();
@@ -127,10 +160,13 @@
   hero.addEventListener('pointermove', event => {
     const rect = hero.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
-    const cx = x / size.scale, cy = (y - size.top) / size.scale, before = (pointer.y - size.top) / size.scale;
     // Traverser une paire la fait vibrer comme une corde
-    if (pointer.x > -999 && cx > 250 && cx < size.jacket) Object.entries(PAIR_Y).forEach(([pair, py]) => {
-      if ((before - py) * (cy - py) < 0) plucks.push({ pair, x: cx, t: clock, power: Math.max(-46, Math.min(46, (cy - before) * 2.4)) });
+    if (pointer.x > -999) pairs.forEach(pair => {
+      let near = pair.points[0], best = 1e9;
+      pair.points.forEach(p => { const d = Math.hypot(p.x - x, p.y + size.top - y); if (d < best) { best = d; near = p; } });
+      const side = (px, py) => (px - near.x) * near.nx + (py - size.top - near.y) * near.ny;
+      const now = side(x, y), was = side(pointer.x, pointer.y);
+      if (now * was < 0 && best < 60) plucks.push({ pair: pair.color, at: near.at, t: clock, power: Math.max(-26, Math.min(26, (now - was) * 1.6)) });
     });
     if (plucks.length > 8) plucks.splice(0, plucks.length - 8);
     pointer.x = x; pointer.y = y;
@@ -139,12 +175,40 @@
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; last = 0; schedule(); }).observe(hero);
   new ResizeObserver(paint).observe(hero);
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  box.classList.add('live');
+
+  const ROLES = {
+    cherif: ['Cherif découpe la mission, la répartit et fait la synthèse.', 'Cherif splits the mission, assigns it and sums up.'],
+    sofia: ['Sofia dessine les interfaces et tient la direction artistique.', 'Sofia designs the interfaces and leads the art direction.'],
+    ibrahima: ['Ibrahima code sur une branche isolée, puis ouvre la pull request.', 'Ibrahima codes on an isolated branch, then opens the pull request.'],
+    qa: ['Cherif QA teste le travail des autres et renvoie ce qui ne va pas.', 'Cherif QA tests the others’ work and sends back what is wrong.']
+  };
+  const note = $('.crew-note', box);
+  let pinned = '';
+  const choose = name => {
+    chosen = name;
+    note.textContent = name ? tr(...ROLES[name]) : tr('Quatre paires dans un câble, quatre agents dans mon équipe.', 'Four pairs in a cable, four agents on my team.');
+    if (paused) drawCable(clock);
+  };
+  crew.forEach(el => {
+    const name = el.dataset.crew;
+    el.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') choose(name); });
+    el.addEventListener('pointerleave', () => choose(pinned));
+    el.addEventListener('focus', () => choose(name));
+    el.addEventListener('blur', () => choose(pinned));
+    el.addEventListener('click', () => {
+      pinned = pinned === name ? '' : name;
+      crew.forEach(other => other.setAttribute('aria-pressed', String(other.dataset.crew === pinned)));
+      choose(pinned);
+      if (pinned) dispatch(pairs.find(pair => pair.el === el));
+    });
+  });
+  document.addEventListener('portfolio-language', () => choose(chosen));
 
   /* ---------- Pause des animations ---------- */
   const toggle = $('[data-motion-toggle]');
   const syncMotion = () => {
     root.classList.toggle('still', paused);
+    if (paused) { packets = []; crew.forEach(el => el.classList.remove('busy')); if (size.jacket) drawCable(clock); }
     toggle.hidden = false;
     toggle.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
     last = 0; schedule();

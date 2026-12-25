@@ -30,6 +30,7 @@
     "demo.c6": "Cherif QA tests again: this time it is approved.",
     "demo.c7": "A pull request opens, ready for review.",
     "demo.c8": "I review and decide. No agent ever merges for me.",
+    "crew.note": "Four pairs in a cable, four agents on my team.",
     "ai.title": "I don’t just use AI. I orchestrate it.",
     "cert.cybersecurity": "Introduction to Cybersecurity",
     "cert.linux": "Administer a Linux system",
