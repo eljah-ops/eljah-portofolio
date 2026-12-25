@@ -177,7 +177,7 @@
     "skills.g3": "Systems, networks and security",
     "skills.g4": "AI and design",
     "skills.learning": "Eagerness to learn",
-    "skills.lede": "The number under a logo is how many of my projects use it. Tap it to see them.",
+    "skills.lede": "The number next to a logo is how many of my projects use it. Tap it to see them.",
     "skills.soft": "Soft skills",
     "skills.teamwork": "Teamwork",
     "skills.title": "What I bring"
