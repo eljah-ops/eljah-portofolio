@@ -206,8 +206,7 @@
   /* Langue */
   const texts = $$('[data-i18n]').map(el => ({ el, key: el.dataset.i18n, fr: el.innerHTML }));
   const labels = $$('[data-en-label]').map(el => ({ el, fr: el.getAttribute('aria-label') }));
-  const photo = $('[data-en-alt]');
-  const photoAlt = photo.alt;
+  const images = $$('img[data-en-alt]').map(el => ({ el, fr: el.alt }));
   const metas = $$('meta[name="description"], meta[property="og:title"], meta[property="og:description"], meta[name="twitter:title"], meta[name="twitter:description"]').map(el => ({ el, fr: el.content }));
   const titleFr = document.title;
   const titleEn = 'Elijah Ismael Diallo — Full Stack & AI developer in Dakar';
@@ -216,7 +215,7 @@
     root.lang = lang;
     texts.forEach(({ el, key, fr }) => { el.innerHTML = lang === 'en' ? EN[key] ?? fr : fr; });
     labels.forEach(({ el, fr }) => el.setAttribute('aria-label', lang === 'en' ? el.dataset.enLabel : fr));
-    photo.alt = lang === 'en' ? photo.dataset.enAlt : photoAlt;
+    images.forEach(({ el, fr }) => { el.alt = lang === 'en' ? el.dataset.enAlt : fr; });
     document.title = lang === 'en' ? titleEn : titleFr;
     metas.forEach(({ el, fr }) => {
       const isTitle = (el.getAttribute('property') || el.name).endsWith('title');

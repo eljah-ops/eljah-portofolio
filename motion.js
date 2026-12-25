@@ -82,7 +82,7 @@
       g.beginPath(); g.arc(x, y, rings[2], route.a - .2, route.a + .2); g.stroke();
       g.lineWidth = 2; g.globalAlpha = fade * .7; g.beginPath(); g.arc(px, py, 8 + 24 * k, 0, 7); g.stroke();
       if (!label || (!narrow && route.cx < 0 && route.cy > -.7)) return; // jamais sur le texte
-      g.font = `650 ${narrow ? 13 : 14.5}px Bricolage, sans-serif`;
+      g.font = `600 ${narrow ? 13 : 14.5}px "IBM Plex Mono", monospace`;
       const text = `${label} ${tr('bloqué', 'blocked')}`, w = g.measureText(text).width + 18;
       const lx = Math.max(6, Math.min(size.w - w - 6, route.node[0] + (route.cx < 0 ? -w - 12 : 12))), ly = Math.max(4, route.node[1] - 13);
       g.globalAlpha = Math.min(1, fade * 1.6); g.fillStyle = CORAL; g.beginPath(); g.roundRect(lx, ly, w, 26, 8); g.fill();
