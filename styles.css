@@ -25,7 +25,7 @@ section{padding-block:clamp(56px,6.4vw,92px)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip-link{position:fixed;top:8px;left:8px;z-index:20;padding:12px 18px;background:var(--solid);color:var(--on-solid);transform:translateY(-200%)}
 .skip-link:focus{transform:none}
-.skip-link:focus-visible{outline-color:#fff}
+.skip-link:focus-visible{outline-color:#06282e;box-shadow:0 0 0 3px #fff}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 22px;border:2px solid currentColor;border-radius:8px;font-weight:600;text-decoration:none}
 .btn.solid{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
 .btn:hover{text-decoration:underline}

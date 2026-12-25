@@ -19,7 +19,7 @@
 
 ## Contour de focus et boutons d’accueil — 25 décembre 2026
 
-- Clavier : contour blanc sur la barre, l’accueil, les fonds bleu canard et le lien d’évitement ; liseré foncé autour de Jack, contour foncé dans sa bulle.
+- Clavier : contour blanc sur la barre, l’accueil et les fonds bleu canard ; double anneau blanc et foncé autour du lien d’évitement ; liseré foncé autour de Jack, contour foncé dans sa bulle.
 - Sous 412 px, les boutons `.hero-actions` sont resserrés (marges de 12 px, texte de 15 px).
 
 ## Passage à IBM Plex Mono — 25 décembre 2026
