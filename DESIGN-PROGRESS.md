@@ -3,7 +3,9 @@
 ## Direction actuelle — « Du code jusqu’au câble » — 25 décembre 2026
 
 - Idée : un câble réseau T568B relie tout. Bleu canard (accueil, contact, texte), corail (actions, gaine du câble), vert d’eau très clair (orchestration), et les quatre paires orange, verte, bleue et brune pour ranger les compétences. Remplace le fond étoilé violet adapté d’Abhishekworks et la direction ivoire/cuivre : ne pas y revenir. La première palette jaune, marine et cobalt a été refusée par Elijah.
-- Police : Archivo variable (licence OFL, `assets/fonts`), hébergée localement. Plus d’appel à Google Fonts.
+- Police : Bricolage Grotesque variable (licence OFL, `assets/fonts`), hébergée localement ; choisie après comparaison avec Mona Sans, Hubot Sans, Funnel, Host Grotesk et Familjen Grotesk sur le vrai titre. Archivo est retirée.
+- Logo : un « E » dessiné comme un câble à trois brins, dont un se branche (`assets/logo/logo.svg`). La photo ne sert plus de favicon.
+- Plus d’appel à Google Fonts.
 - Références ouvertes le 25 décembre 2026 : brittanychiang.com (clarté du profil et des projets), bruno-simon.com (fond qui réagit), joshwcomeau.com (personnage et illustration), rauno.me (grand titre, couleur franche). Awwwards répondait par une erreur 502. Principes retenus, aucun code ni visuel repris.
 - Vivant : `motion.js` dessine le fond et le câble (les paires vibrent sous le curseur), fait avancer le graphe des agents avec le défilement (Telegram → Cherif → Sofia et Ibrahima → QA → correction → pull request → Elijah) et anime Jack, le compagnon. Bouton de pause sur l’accueil ; tout s’arrête avec `prefers-reduced-motion` ; la page reste complète sans script.
 - Fichiers : `index.html` (contenu français), `site.js` (anglais, thème, projets, navigation), `motion.js`, `chatbot.js`, une seule feuille `styles.css`. `tools/make-cable.py` régénère le câble statique et les paires.
