@@ -63,3 +63,9 @@
   .case .back{display:none}
   .case #theme-toggle span{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
 }
+/* Petits téléphones : la barre reste sur une ligne */
+@media(max-width:389.98px){
+  .case .topbar{flex-wrap:nowrap;gap:8px;min-height:66px;padding-inline:8px 6px}
+  .case .brand{gap:8px;font-size:13.5px}.case .brand img{width:30px;height:30px}
+  .case .prefs{gap:2px}.case .lang-toggle button{min-width:44px}.case #theme-toggle{justify-content:center;width:44px;padding:0}
+}
