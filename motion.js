@@ -1,4 +1,4 @@
-/* Le vivant : fond et câble animés, démonstration des agents, Jack le compagnon.
+/* Le vivant : réseau protégé de l'accueil, démonstration des agents, Jack le compagnon.
    Rien ici n'est indispensable : sans script ou en mouvement réduit, la page reste complète. */
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -10,141 +10,155 @@
   const store = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* stockage bloqué */ } };
   let paused = reduced.matches || stored('motion') === 'off';
 
-  /* ---------- Fond et câble de l'accueil ---------- */
+  /* ---------- Accueil : un poste protégé par trois couches de défense ---------- */
   const hero = $('.hero');
-  const field = $('.field-canvas');
-  const box = $('.cable');
-  const cable = $('canvas', box);
-  const COLORS = { orange: '#f26a1b', green: '#12925a', blue: '#2f6df6', brown: '#8a4b2a' };
-  // Brochage T568B : [paire, rayé]
-  const PINS = [['orange', 1], ['orange', 0], ['green', 1], ['blue', 0], ['blue', 1], ['green', 0], ['brown', 1], ['brown', 0]];
-  const PAIR_Y = { orange: 62, green: 122, blue: 182, brown: 242 };
-  const JACKET_Y = { orange: 136, green: 146, blue: 156, brown: 166 };
-  const pointer = { x: -9999, y: -9999 };
-  const plucks = [];
-  let packets = [], size = {}, visible = true, frame = 0, tint = '', jacketColor = '', last = 0, clock = 0;
+  const canvas = $('.field-canvas');
+  const photo = $('.hero-photo');
+  const shieldNote = $('.shield-note p');
+  const attack = $('.shield-note button');
+  const MINT = '#9df5e3', CORAL = '#ff7f61', INK = '#06282e';
+  // Services autorisés et refusés, avec leurs vrais ports
+  const ALLOWED = ['HTTPS 443', 'DNS 53', 'SSH 22'];
+  const DENIED = ['Telnet 23', 'RDP 3389', 'SMB 445', 'FTP 21'];
+  const aim = { on: 0, want: 0, angle: 0, to: 0 };
+  let traffic = [], flashes = [], routes = [], size = {}, visible = true, frame = 0, tint = '', last = 0, clock = 0, nextPacket = .5, raid = null, noteTimer;
 
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   const measure = () => {
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    const h = hero.getBoundingClientRect(), c = box.getBoundingClientRect();
-    [[field, h], [cable, c]].forEach(([canvas, rect]) => {
-      canvas.width = Math.round(rect.width * ratio);
-      canvas.height = Math.round(rect.height * ratio);
+    const h = hero.getBoundingClientRect(), f = photo.getBoundingClientRect();
+    canvas.width = Math.round(h.width * ratio); canvas.height = Math.round(h.height * ratio);
+    const narrow = innerWidth <= 800;
+    const r = f.width / 2, x = f.left - h.left + r, y = f.top - h.top + r;
+    const gap = narrow ? 21 : Math.min(38, r * .23);
+    size = { ratio, w: h.width, h: h.height, x, y, r, narrow, rings: [r + gap * .8, r + gap * 1.75, r + gap * 2.7] };
+    // Chaque route : bord de l'écran, équipement réseau, puis la photo
+    const far = size.rings[2] + (narrow ? 20 : 34);
+    routes = (narrow ? [-150, -115, -65, -30, 28, 152] : [-128, -96, -58, -24, 14, 48, 152, 200]).map(degrees => {
+      const a = degrees * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
+      const node = [x + cx * far, y + cy * far], sideways = narrow || Math.abs(cx) > .8;
+      const short = !narrow && cx < -.8 ? node[0] - 34 : cx < 0 ? -12 : size.w + 12;
+      const start = sideways ? [short, node[1]] : [node[0], cy < 0 ? -12 : size.h + 12];
+      const outside = Math.hypot(node[0] - start[0], node[1] - start[1]);
+      return { a, cx, cy, node, start, outside, inside: far - r };
     });
-    const scale = c.height / 300;
-    const width = c.width / scale;
-    size = { ratio, w: h.width, h: h.height, scale, width, jacket: Math.min(1086, width * .8), top: c.top - h.top };
-    const styles = getComputedStyle(root);
-    tint = styles.getPropertyValue('--on-hero').trim();
-    jacketColor = styles.getPropertyValue('--jacket').trim();
+    tint = getComputedStyle(root).getPropertyValue('--on-hero').trim();
   };
-  // Hauteur d'un brin à l'abscisse x, en unités du dessin (300 de haut)
-  const wireY = (i, x, t) => {
-    const [pair, striped] = PINS[i];
-    const u = x * 1086 / size.jacket;
-    const pin = 87 + i * 18;
-    const free = ease((u - 280) / 260) * (1 - ease((u - 860) / 230));
-    let y = pin + (PAIR_Y[pair] - pin) * ease((u - 330) / 230) + (JACKET_Y[pair] - PAIR_Y[pair]) * ease((u - 760) / 330);
-    y += 9 * ease((u - 440) / 130) * Math.sin(2 * Math.PI * u / 92 + (striped ? Math.PI : 0));
-    y += free * 5 * Math.sin(t * 1.1 + u * .008 + PAIR_Y[pair]);
-    for (const p of plucks) {
-      const age = t - p.t;
-      if (p.pair === pair) y += free * p.power * Math.exp(-age * 2.2 - ((x - p.x) / 130) ** 2) * Math.cos(age * 19);
-    }
-    return y;
+  const place = (route, d) => {
+    if (d < route.outside) { const k = d / route.outside; return [route.start[0] + (route.node[0] - route.start[0]) * k, route.start[1] + (route.node[1] - route.start[1]) * k]; }
+    const k = d - route.outside;
+    return [route.node[0] - route.cx * k, route.node[1] - route.cy * k];
   };
-  const drawWire = (g, i, from, to, t) => {
-    const [pair, striped] = PINS[i];
-    const line = new Path2D();
-    for (let x = from; x < to; x += 7) line.lineTo(x, wireY(i, x, t));
-    line.lineTo(to, wireY(i, to, t));
-    g.strokeStyle = '#06282e'; g.lineWidth = 11; g.stroke(line);
-    g.strokeStyle = striped ? '#fff' : COLORS[pair]; g.lineWidth = 8; g.stroke(line);
-    if (striped) { g.lineCap = 'butt'; g.setLineDash([9, 15]); g.strokeStyle = COLORS[pair]; g.stroke(line); g.setLineDash([]); g.lineCap = 'round'; }
-  };
-  const drawCable = t => {
-    const g = cable.getContext('2d');
-    const k = size.ratio * size.scale, J = size.jacket;
-    g.setTransform(k, 0, 0, k, 0, 0);
-    g.clearRect(0, 0, size.width, 300);
-    g.lineCap = g.lineJoin = 'round';
-    PINS.forEach((_, i) => drawWire(g, i, 210, J + 14, t));
-    const turn = J / 1086;
-    PINS.forEach(([, striped], i) => { if (!striped) for (let u = 506; u + 46 < 1086; u += 92) drawWire(g, i, (u + 5) * turn, (u + 41) * turn, t); });
-    // Les paquets de données remontent les brins vers la fiche
-    packets.forEach(p => {
-      const y = wireY(p.wire, p.x, t);
-      g.beginPath(); g.arc(p.x, y, 8, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#06282e'; g.lineWidth = 3; g.stroke();
-    });
-    const sway = 5 * Math.sin(t * .9), end = size.width + 60;
-    const jacket = dy => { g.beginPath(); g.moveTo(J, 151 + dy); g.bezierCurveTo(J + (end - J) * .35, 151 + dy, J + (end - J) * .5, 200 + sway + dy, end, 128 + dy); };
-    jacket(0); g.strokeStyle = jacketColor; g.lineWidth = 66; g.stroke();
-    jacket(-17); g.strokeStyle = '#ffffff59'; g.lineWidth = 7; g.stroke();
-    // Fiche RJ45
-    g.strokeStyle = '#06282e'; g.lineWidth = 4; g.fillStyle = '#e6f4f2cc';
-    g.beginPath(); g.moveTo(120, 62); g.lineTo(270, 40); g.lineTo(270, 62); g.fill(); g.stroke();
-    g.beginPath(); g.roundRect(50, 62, 230, 176, 9); g.fill(); g.stroke();
-    for (let i = 0; i < 8; i++) {
-      const lit = packets.some(p => p.wire === i && p.x < 235);
-      g.fillStyle = lit ? '#fff' : '#e2a100'; g.fillRect(62, 83 + i * 18, 58, 8);
-    }
-    g.globalAlpha = .45; g.lineWidth = 3; g.beginPath(); g.moveTo(210, 64); g.lineTo(210, 236); g.moveTo(138, 64); g.lineTo(138, 236); g.stroke(); g.globalAlpha = 1;
-  };
-  const drawField = t => {
-    const g = field.getContext('2d');
+  const turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  const drawHero = t => {
+    const g = canvas.getContext('2d');
+    const { x, y, r, rings, narrow } = size;
     g.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
     g.clearRect(0, 0, size.w, size.h);
-    g.strokeStyle = tint; g.lineCap = 'round'; g.lineWidth = 2;
-    const step = size.w < 700 ? 30 : 38;
-    // Trois groupes d'opacité : un seul tracé chacun, donc très léger
-    const groups = [[.1, new Path2D()], [.2, new Path2D()], [.45, new Path2D()]];
-    for (let y = step / 2; y < size.h; y += step) for (let x = step / 2; x < size.w; x += step) {
-      const wave = Math.sin(x * .006 + y * .009 - t * 1.1) * .5 + .5;
-      const near = Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / 170);
-      const angle = wave * 1.6 + near * 2.4, r = 1.5 + wave * 3 + near * 8;
-      const path = groups[near > .25 ? 2 : wave > .72 ? 1 : 0][1];
-      path.moveTo(x - Math.cos(angle) * r, y - Math.sin(angle) * r);
-      path.lineTo(x + Math.cos(angle) * r, y + Math.sin(angle) * r);
-    }
-    groups.forEach(([alpha, path]) => { g.globalAlpha = alpha; g.stroke(path); });
+    g.lineCap = 'round';
+    // Routes et équipements
+    g.strokeStyle = tint; g.lineWidth = 1.25; g.globalAlpha = .26;
+    g.beginPath();
+    routes.forEach(({ start, node, cx, cy }) => { g.moveTo(...start); g.lineTo(...node); g.lineTo(x + cx * rings[2], y + cy * rings[2]); });
+    g.stroke();
     g.globalAlpha = 1;
+    routes.forEach(({ node }) => { g.beginPath(); g.roundRect(node[0] - 5, node[1] - 5, 10, 10, 3); g.fillStyle = '#0a434c'; g.fill(); g.strokeStyle = tint; g.globalAlpha = .7; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1; });
+    // Couche 1, côté photo : accès
+    g.strokeStyle = MINT; g.globalAlpha = .75; g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, rings[0], 0, 7); g.stroke();
+    // Couche 2 : chiffrement, en tirets qui tournent
+    g.strokeStyle = tint; g.globalAlpha = .5; g.lineWidth = 3; g.setLineDash([2, 9]); g.lineDashOffset = -t * 9;
+    g.beginPath(); g.arc(x, y, rings[1], 0, 7); g.stroke(); g.setLineDash([]);
+    // Couche 3 : pare-feu, ouvert seulement en face des routes
+    const gate = (narrow ? 8 : 11) / rings[2], cuts = routes.map(route => (route.a + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
+    g.globalAlpha = .9; g.lineWidth = narrow ? 3 : 4; g.strokeStyle = tint;
+    cuts.forEach((from, i) => { const to = i + 1 < cuts.length ? cuts[i + 1] : cuts[0] + Math.PI * 2; g.beginPath(); g.arc(x, y, rings[2], from + gate, to - gate); g.stroke(); });
+    // Le pare-feu se renforce du côté du curseur
+    if (aim.on > .02) { g.globalAlpha = aim.on; g.strokeStyle = CORAL; g.lineWidth = narrow ? 5 : 7; g.beginPath(); g.arc(x, y, rings[2], aim.angle - .32, aim.angle + .32); g.stroke(); }
+    // Intrusions bloquées
+    flashes.forEach(({ route, label, t: at }) => {
+      const k = (t - at) / 1.5, fade = 1 - ease(k), px = x + route.cx * rings[2], py = y + route.cy * rings[2];
+      g.strokeStyle = CORAL; g.globalAlpha = fade; g.lineWidth = narrow ? 5 : 7;
+      g.beginPath(); g.arc(x, y, rings[2], route.a - .2, route.a + .2); g.stroke();
+      g.lineWidth = 2; g.globalAlpha = fade * .7; g.beginPath(); g.arc(px, py, 8 + 24 * k, 0, 7); g.stroke();
+      if (!label || (!narrow && route.cx < 0 && route.cy > -.7)) return; // jamais sur le texte
+      g.font = `650 ${narrow ? 13 : 14.5}px Bricolage, sans-serif`;
+      const text = `${label} ${tr('bloqué', 'blocked')}`, w = g.measureText(text).width + 18;
+      const lx = Math.max(6, Math.min(size.w - w - 6, route.node[0] + (route.cx < 0 ? -w - 12 : 12))), ly = Math.max(4, route.node[1] - 13);
+      g.globalAlpha = Math.min(1, fade * 1.6); g.fillStyle = CORAL; g.beginPath(); g.roundRect(lx, ly, w, 26, 8); g.fill();
+      g.fillStyle = INK; g.textBaseline = 'middle'; g.fillText(text, lx + 9, ly + 13.5);
+    });
+    g.globalAlpha = 1;
+    // Trafic : blanc à l'arrivée, vert d'eau une fois chiffré, corail s'il est hostile
+    traffic.forEach(({ route, d, bad }) => {
+      const [px, py] = place(route, d), encrypted = d > route.outside + route.inside - (rings[1] - r);
+      g.fillStyle = bad ? CORAL : encrypted ? MINT : '#fff';
+      g.beginPath();
+      if (bad) { g.moveTo(px, py - 7); g.lineTo(px + 6.5, py + 5); g.lineTo(px - 6.5, py + 5); g.closePath(); } else g.arc(px, py, narrow ? 4 : 5, 0, 7);
+      g.fill();
+    });
+  };
+  const sendPacket = (route, bad, label) => traffic.push({ route, bad, label, d: 0 });
+  const tellShield = text => {
+    shieldNote.textContent = text;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { shieldNote.textContent = tr('Le trafic sain passe. Le reste est bloqué.', 'Healthy traffic gets through. The rest is blocked.'); }, 5000);
+  };
+  const runTraffic = dt => {
+    nextPacket -= dt;
+    if (nextPacket <= 0 && !raid && routes.length) {
+      const route = routes[Math.floor(Math.random() * routes.length)], bad = Math.random() < .3, names = bad ? DENIED : ALLOWED;
+      if (!traffic.some(p => p.route === route)) sendPacket(route, bad, names[Math.floor(Math.random() * names.length)]);
+      nextPacket = .55 + Math.random() * .6;
+    }
+    traffic = traffic.filter(p => {
+      p.d += dt * (size.narrow ? 120 : 175) * (p.raid ? 1.7 : 1);
+      const { route } = p;
+      if (p.bad && p.d >= route.outside + route.inside - (size.rings[2] - size.r) - 6) {
+        flashes.push({ route, label: p.label, t: clock });
+        if (p.raid && raid && ++raid.done === raid.total) { tellShield(tr(`${raid.total} tentatives, ${raid.total} bloquées. Bien essayé.`, `${raid.total} attempts, ${raid.total} blocked. Nice try.`)); raid = null; attack.disabled = false; }
+        return false;
+      }
+      return p.d < route.outside + route.inside;
+    });
+    flashes = flashes.filter(f => clock - f.t < 1.5);
+    aim.on += (aim.want - aim.on) * .12; aim.angle += turn(aim.to, aim.angle) * .16;
   };
   const tick = now => {
     frame = 0;
     const dt = Math.min(.05, (now - last) / 1000 || 0);
     last = now; clock += dt;
-    packets.forEach(p => { p.x -= p.speed * dt; });
-    packets = packets.filter(p => p.x > 125);
-    if (packets.length < 6 && Math.random() < dt * 1.6) packets.push({ wire: Math.floor(Math.random() * 8), x: size.jacket, speed: 190 + Math.random() * 170 });
-    while (plucks.length && clock - plucks[0].t > 2.5) plucks.shift();
-    drawField(clock); drawCable(clock);
+    runTraffic(dt); drawHero(clock);
     schedule();
   };
   const schedule = () => { if (!frame && visible && !paused) frame = requestAnimationFrame(tick); };
-  const paint = () => { measure(); drawField(clock); drawCable(clock); schedule(); };
+  const paint = () => { measure(); traffic = []; flashes = []; if (raid) { raid = null; attack.disabled = false; } drawHero(clock); schedule(); };
 
   hero.addEventListener('pointermove', event => {
     const rect = hero.getBoundingClientRect();
-    const x = event.clientX - rect.left, y = event.clientY - rect.top;
-    const cx = x / size.scale, cy = (y - size.top) / size.scale, before = (pointer.y - size.top) / size.scale;
-    // Traverser une paire la fait vibrer comme une corde
-    if (pointer.x > -999 && cx > 250 && cx < size.jacket) Object.entries(PAIR_Y).forEach(([pair, py]) => {
-      if ((before - py) * (cy - py) < 0) plucks.push({ pair, x: cx, t: clock, power: Math.max(-46, Math.min(46, (cy - before) * 2.4)) });
-    });
-    if (plucks.length > 8) plucks.splice(0, plucks.length - 8);
-    pointer.x = x; pointer.y = y;
+    const dx = event.clientX - rect.left - size.x, dy = event.clientY - rect.top - size.y;
+    aim.to = Math.atan2(dy, dx); aim.want = Math.hypot(dx, dy) < size.rings[2] * 1.9 ? .95 : 0;
+    if (aim.on < .05) aim.angle = aim.to;
   }, { passive: true });
-  hero.addEventListener('pointerleave', () => { pointer.x = pointer.y = -9999; });
+  hero.addEventListener('pointerleave', () => { aim.want = 0; });
+  attack.hidden = false;
+  attack.addEventListener('click', () => {
+    const total = routes.length;
+    if (paused) { tellShield(tr(`${total} tentatives, ${total} bloquées. Bien essayé.`, `${total} attempts, ${total} blocked. Nice try.`)); return; }
+    attack.disabled = true;
+    raid = { total, done: 0 }; traffic = [];
+    tellShield(tr('Intrusion en cours…', 'Intrusion under way…'));
+    routes.forEach((route, i) => { sendPacket(route, true, i % 2 ? '' : DENIED[(i / 2) % DENIED.length]); Object.assign(traffic.at(-1), { raid: true, d: Math.max(0, route.outside - 90 - i * 26) }); });
+  });
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; last = 0; schedule(); }).observe(hero);
   new ResizeObserver(paint).observe(hero);
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  box.classList.add('live');
 
   /* ---------- Pause des animations ---------- */
   const toggle = $('[data-motion-toggle]');
   const syncMotion = () => {
     root.classList.toggle('still', paused);
+    if (paused && size.r) { traffic = []; flashes = []; raid = null; attack.disabled = false; aim.on = aim.want = 0; drawHero(clock); }
     toggle.hidden = false;
     toggle.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
     last = 0; schedule();

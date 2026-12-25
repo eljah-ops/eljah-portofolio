@@ -1,7 +1,7 @@
-/* Portfolio d'Elijah Ismael Diallo — « Du code jusqu'au câble ».
-   Bleu canard et corail ; les quatre paires T568B organisent les compétences. */
+/* Portfolio d'Elijah Ismael Diallo — « Du code au réseau ».
+   Bleu canard et corail ; la photo est un poste protégé par trois couches de défense. */
 @font-face{font-family:Bricolage;src:url(assets/fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
-:root{color-scheme:light;--accent:#ff7f61;--on-accent:#06282e;--edge:#06282e;--panel:#052a31;--bg:#fff;--tint:#e9f3f1;--ink:#06282e;--dim:#45616a;--line:#c5d8d7;--field:#e3f0ed;--on-field:#06282e;--dim-field:#3f5c63;--card:#fff;--wire:#d9482a;--wire-off:#8fb0b0;--ok:#0c7a49;--hero:#0a434c;--on-hero:#fff;--solid:#0a434c;--on-solid:#fff;--link:#0b626e;--jacket:#ff7f61;--foot:#052a31;--gut:max(20px,5vw)}
+:root{color-scheme:light;--accent:#ff7f61;--on-accent:#06282e;--edge:#06282e;--panel:#052a31;--bg:#fff;--tint:#e9f3f1;--ink:#06282e;--dim:#45616a;--line:#c5d8d7;--field:#e3f0ed;--on-field:#06282e;--dim-field:#3f5c63;--card:#fff;--wire:#d9482a;--wire-off:#8fb0b0;--ok:#0c7a49;--hero:#0a434c;--on-hero:#fff;--solid:#0a434c;--on-solid:#fff;--link:#0b626e;--foot:#052a31;--gut:max(20px,5vw)}
 :root[data-theme=dark]{color-scheme:dark;--bg:#04191d;--tint:#08262c;--ink:#eef8f7;--dim:#a8c4c6;--line:#274b51;--field:#08262c;--on-field:#eef8f7;--dim-field:#a8c4c6;--card:#0d363e;--wire:#ff7f61;--wire-off:#3f6a70;--ok:#5fd6a0;--hero:#06323a;--solid:#ff7f61;--on-solid:#06282e;--link:#ff9c84;--foot:#031216}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -43,11 +43,10 @@ section{padding-block:clamp(64px,8vw,120px)}
 
 /* Accueil */
 .hero,.hero-tone{background:var(--hero);color:var(--on-hero);--solid:var(--accent);--on-solid:var(--on-accent)}
-.hero{position:relative;padding-block:clamp(20px,3vw,44px) 0;overflow:hidden}
+.hero{position:relative;padding-block:clamp(8px,1.4vw,20px) 58px;overflow:hidden}
 .field-canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero-grid{position:relative}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
-.hero-text{padding-bottom:88px;align-self:center}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .hero-name{display:block;font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:650;letter-spacing:0;margin-bottom:16px}
 h1{margin:0;font-size:clamp(50px,6.5vw,104px);line-height:.93;font-weight:760;letter-spacing:-.035em}
 .hero-line{display:block;text-wrap:balance}
@@ -55,15 +54,12 @@ h1{margin:0;font-size:clamp(50px,6.5vw,104px);line-height:.93;font-weight:760;le
 .hero-lede{margin-top:12px;max-width:36em}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .hero-tagline{margin-top:18px;font-size:16px}
-.hero-photo{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:60% 0;border-radius:12px 12px 0 0}
-.cable{position:relative;margin-top:-74px;height:clamp(150px,20vw,290px);pointer-events:none}
-.cable svg,.cable canvas{display:block;width:100%;height:100%}
-.cable canvas,.cable.live svg{display:none}
-.cable.live canvas{display:block;animation:plug-in 1.1s cubic-bezier(.2,.8,.2,1) both}
-.motion-toggle{position:absolute;right:max(110px,var(--gut));bottom:12px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:.2em}
-.cable .edge{stroke:var(--edge)}.cable .jacket{stroke:var(--jacket)}.cable .shine{stroke:#fff;opacity:.35}
-.cable .plug{fill:#e6f4f2cc;stroke:var(--edge);stroke-width:4}.cable .plug-line{stroke:var(--edge);stroke-width:3;opacity:.45}
-@keyframes plug-in{from{transform:translateX(30%)}to{transform:none}}
+.shield{position:relative;display:grid;justify-items:center;padding-block:clamp(84px,8.5vw,128px) 0}
+.hero-photo{width:min(74%,340px);aspect-ratio:1;object-fit:cover;object-position:60% 0;border-radius:50%}
+.shield-note{margin-top:clamp(84px,8.5vw,122px);text-align:center;font-size:16px}
+.shield-note p{min-height:1.6em}
+.shield-note button{min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.motion-toggle{position:absolute;left:max(var(--gut),calc(50vw - 660px + var(--gut)));bottom:10px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:.2em}
 
 /* Projets */
 .head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px clamp(24px,5vw,80px);align-items:end;margin-bottom:36px}
@@ -173,9 +169,7 @@ h1{margin:0;font-size:clamp(50px,6.5vw,104px);line-height:.93;font-weight:760;le
 .prose{display:grid;gap:18px;font-size:18px;max-width:38em}
 .prose h3{margin-top:10px}
 #savoir-faire{padding-top:0}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:8px 40px;padding:44px 0 30px;background:repeat-x 0 0/56px 20px}
-.pair.orange{background-image:url(assets/cable/pair-orange.svg)}.pair.green{background-image:url(assets/cable/pair-green.svg)}
-.pair.blue{background-image:url(assets/cable/pair-blue.svg)}.pair.brown{background-image:url(assets/cable/pair-brown.svg)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:8px 40px;padding:30px 0;border-top:1px solid var(--line)}
 .tags{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:clamp(20px,2vw,27px);line-height:1.3;font-weight:560}
 .tags>*{padding-block:6px}
 .tags a{text-decoration-thickness:2px}.tags a:hover{color:var(--link)}
@@ -363,14 +357,14 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   .hero-text{padding-bottom:22px}
   .hero-actions{gap:10px}.hero-actions .btn{padding-inline:17px}
   .jack-body{width:70px}.jack.duck{transform:translateY(54px)}.jack-says{max-width:min(262px,68vw);margin-bottom:40px}
-  .hero{padding-bottom:44px}.motion-toggle{right:auto;left:var(--gut);bottom:2px}
+  .motion-toggle{bottom:2px}
   section{padding-block:60px}
-  .hero{padding-block:8px 0}
+  .hero{padding-block:8px 52px}
   .hero-grid,.head,.field .head,.split,.pair,.notes-grid,.proj-card.wide{grid-template-columns:minmax(0,1fr)}
   .hero-grid{gap:0}
   .hero-text{padding-bottom:22px}
-  .hero-photo{width:min(74%,360px);margin-left:auto}
-  .cable{margin-top:-96px;height:170px}
+  .shield{padding-top:72px}.shield-note{margin-top:78px}
+  .hero-photo{width:min(58%,230px)}
   h1{font-size:clamp(44px,13.4vw,84px)}
   .hero-name{margin-bottom:10px}
   .hero-role{margin-top:16px}
@@ -388,7 +382,7 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   .stages li{border-top:0;border-left:6px solid var(--accent);padding:0 0 34px 28px}
   .stages li:last-child{padding-bottom:0}
   .stages li::before{top:2px;left:-15px}
-  .pair{gap:6px;padding:36px 0 26px}
+  .pair{gap:6px;padding:26px 0}
   .life-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .life-card img{height:52vw}
   #portfolio-chat{width:100vw;height:min(760px,90dvh);margin:auto 0 0;border-radius:28px 28px 0 0;transform-origin:50% 100%}
@@ -399,11 +393,9 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   @supports(animation-timeline:view()){
     .proj-preview,.agent-wall,.life-card img{animation:unveil linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
     h2{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
-    .pair{animation:slide linear both;animation-timeline:view()}
     dialog h2{animation:none}
   }
 }
 @keyframes unveil{from{clip-path:inset(0 0 45% 0 round 10px);transform:translateY(40px)}to{clip-path:inset(0 0 0 0 round 10px);transform:none}}
 @keyframes rise{from{transform:translateY(36px)}to{transform:none}}
-@keyframes slide{from{background-position-x:0}to{background-position-x:-224px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
