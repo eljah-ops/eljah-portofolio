@@ -62,7 +62,7 @@
   </script>
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=type-4">
+  <link rel="stylesheet" href="styles.css?v=mini-4">
 </head>
 
 <body>
@@ -315,13 +315,18 @@
       <div class="wrap">
         <div class="head">
           <h2 id="skills-title" data-i18n="skills.title">Ce que j’apporte</h2>
-          <p data-i18n="skills.lede">Le nombre sous un logo indique mes projets qui l’utilisent. Touchez-le pour les voir.</p>
+          <p data-i18n="skills.lede">Le nombre à côté d’un logo indique mes projets qui l’utilisent. Touchez-le pour les voir.</p>
         </div>
         <div class="kits">
           <div class="kit dev">
             <h3 data-i18n="skills.g1">Développement</h3>
             <div class="logos sf-hard-tags"><a href="#projets" data-project-tech="javascript"><img src="assets/tech/javascript.svg" alt="" width="40" height="40" loading="lazy"><b>JavaScript</b></a><a href="#projets" data-project-tech="typescript"><img src="assets/tech/typescript.svg" alt="" width="40" height="40" loading="lazy"><b>TypeScript</b></a><a href="#projets" data-project-tech="react"><img src="assets/tech/react.svg" alt="" width="40" height="40" loading="lazy"><b>React</b></a><a href="#projets" data-project-tech="python"><img src="assets/tech/python.svg" alt="" width="40" height="40" loading="lazy"><b>Python</b></a><a href="#projets" data-project-tech="django"><img src="assets/tech/django.svg" alt="" width="40" height="40" loading="lazy"><b>Django</b></a><a href="#projets" data-project-tech="rust"><img src="assets/tech/rust.svg" alt="" width="40" height="40" loading="lazy"><b>Rust</b></a><span><img src="assets/tech/php.svg" alt="" width="40" height="40" loading="lazy"><b>PHP</b></span><span><img src="assets/tech/laravel.svg" alt="" width="40" height="40" loading="lazy"><b>Laravel</b></span><a href="#projets" data-project-tech="html"><img src="assets/tech/html5.svg" alt="" width="40" height="40" loading="lazy"><b>HTML5</b></a><a href="#projets" data-project-tech="css"><img src="assets/tech/css3.svg" alt="" width="40" height="40" loading="lazy"><b>CSS3</b></a><span><img src="assets/tech/c.svg" alt="" width="40" height="40" loading="lazy"><b>C</b></span><a href="#projets" data-project-tech="pdf.js"><img src="assets/tech/pdfjs.svg" alt="" width="40" height="40" loading="lazy"><b>PDF.js</b></a></div>
             <div class="extras sf-hard-tags"><span data-i18n="skill.algorithm">Algorithmique</span></div>
+          </div>
+          <div class="kit sys">
+            <h3 data-i18n="skills.g3">Systèmes, réseau et sécurité</h3>
+            <div class="logos sf-hard-tags"><span><img src="assets/tech/linux.webp" alt="" width="40" height="40" loading="lazy"><b>Linux</b></span><a href="#projets" data-project-tech="docker"><img src="assets/tech/docker.svg" alt="" width="40" height="40" loading="lazy"><b>Docker</b></a><span><img src="assets/tech/cisco.svg" alt="" width="40" height="40" loading="lazy"><b>Cisco</b></span><span><img src="assets/tech/git.svg" alt="" width="40" height="40" loading="lazy"><b>Git</b></span><span><img src="assets/tech/github.svg" alt="" width="40" height="40" loading="lazy"><b>GitHub</b></span></div>
+            <div class="extras sf-hard-tags"><span>Wi-Fi</span><span data-i18n="skill.security">Sécurité réseau</span></div>
           </div>
           <div class="kit data">
             <h3 data-i18n="skills.g2">Données</h3>
@@ -332,11 +337,6 @@
             <h3 data-i18n="skills.g4">IA et conception</h3>
             <div class="logos sf-hard-tags"><a href="#projets" data-project-tech="mcp"><img src="assets/tech/mcp.svg" alt="" width="40" height="40" loading="lazy"><b>MCP</b></a><a href="#projets" data-project-tech="opencv"><img src="assets/tech/opencv.svg" alt="" width="40" height="40" loading="lazy"><b>OpenCV</b></a><a href="#projets" data-project-tech="figma"><img src="assets/tech/figma.svg" alt="" width="40" height="40" loading="lazy"><b>Figma</b></a></div>
             <div class="extras sf-hard-tags"><span data-i18n="skill.ai">Orchestration IA</span><span data-i18n="skill.automation">Automatisation</span><a href="#projets" data-project-tech="ui/ux">UI/UX</a></div>
-          </div>
-          <div class="kit sys">
-            <h3 data-i18n="skills.g3">Systèmes, réseau et sécurité</h3>
-            <div class="logos sf-hard-tags"><span><img src="assets/tech/linux.webp" alt="" width="40" height="40" loading="lazy"><b>Linux</b></span><a href="#projets" data-project-tech="docker"><img src="assets/tech/docker.svg" alt="" width="40" height="40" loading="lazy"><b>Docker</b></a><span><img src="assets/tech/cisco.svg" alt="" width="40" height="40" loading="lazy"><b>Cisco</b></span><span><img src="assets/tech/git.svg" alt="" width="40" height="40" loading="lazy"><b>Git</b></span><span><img src="assets/tech/github.svg" alt="" width="40" height="40" loading="lazy"><b>GitHub</b></span></div>
-            <div class="extras sf-hard-tags"><span>Wi-Fi</span><span data-i18n="skill.security">Sécurité réseau</span></div>
           </div>
         </div>
       </div>
@@ -483,9 +483,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=type-4" defer></script>
-  <script src="motion.js?v=type-4" defer></script>
-  <script src="chatbot.js?v=type-4" defer></script>
+  <script src="site.js?v=mini-4" defer></script>
+  <script src="motion.js?v=mini-4" defer></script>
+  <script src="chatbot.js?v=mini-4" defer></script>
 </body>
 
 </html>
