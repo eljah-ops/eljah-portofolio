@@ -6,7 +6,7 @@ Le guide fonctionne entièrement dans le navigateur, sans API, clé, modèle gé
 
 ## Contenus et comportement
 
-`index.html` reste la source des descriptions, projets, technologies, rôles, statuts, coordonnées, FAQ, formations et niveaux de langue. Le guide extrait ces contenus à la demande. Les changements de langue via `portfolio-language` actualisent l’interface et les réponses de la conversation ; les questions libres du visiteur restent inchangées. Les titres officiels de certifications sont conservés tels que publiés.
+`index.html` reste la source des descriptions, projets, technologies, rôles, statuts, coordonnées, FAQ, formations et niveaux de langue. Le guide extrait ces contenus à la demande. Les changements de langue via `portfolio-language` actualisent l’interface et les réponses de la conversation ; les questions libres du visiteur restent inchangées. Les titres de formations suivent la langue de la page.
 
 `chatbot.js` contient le moteur de sujets et l’interface. La fonction pure `route` est exportée pour les tests Node. Un nouveau sujet explicite prime sur le précédent. Les relances reconnues restent dans le contexte ; une question inconnue propose le contact direct. Les technologies des projets sont vérifiées uniquement à partir des étiquettes publiées. Une technologie absente est annoncée comme non confirmée, jamais comme une incapacité.
 

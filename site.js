@@ -32,7 +32,10 @@
     "demo.c8": "I review and decide. No agent ever merges for me.",
     "ai.title": "I don’t just use AI. I orchestrate it.",
     "cert.cybersecurity": "Introduction to Cybersecurity",
+    "cert.learning": "Learn how to learn",
     "cert.linux": "Administer a Linux system",
+    "cert.monitoring": "Set up an information monitoring system",
+    "cert.windows": "Get started with Windows Server",
     "contact.call": "Call",
     "contact.city": "Dakar, Senegal",
     "contact.languages": "Wolof, French, English",
@@ -129,7 +132,7 @@
     "projects.lede": "AI agents, a smart contract, school management: for each project, what it does, my role and its real status.",
     "projects.online": "Online",
     "projects.p1": "Medical booking project: appointments, patient area, and administration.",
-    "projects.p2": "Create and export a CV as a PDF, without signing up.",
+    "projects.p2": "Create and export a resume as a PDF, without signing up.",
     "projects.p3": "School voting with authentication and real-time results.",
     "projects.p4": "School management application: enrollment, cash payments, receipts, and outstanding balances.",
     "projects.p5": "Online calculator with calculation history and keyboard input.",
@@ -141,7 +144,7 @@
     "projects.private": "In use, private repository",
     "projects.prototype": "Prototype",
     "projects.role1": "Interface design",
-    "projects.role2": "Web development · CV creation and PDF export",
+    "projects.role2": "Web development · resume creation and PDF export",
     "projects.role3": "Web development · school elections",
     "projects.role4": "Full-stack development · single administrator account",
     "projects.role5": "Web development · interactive calculator",
@@ -155,6 +158,7 @@
     "projects.t2": "Sama CV",
     "projects.t3": "VoteNow — ISI",
     "projects.t5": "Calculator",
+    "projects.tAgents": "Artist agent team",
     "projects.tEcole": "Al Hidaya school website",
     "projects.tMoyenne": "Weighted average calculator",
     "projects.testnet": "Live on testnet",
@@ -248,6 +252,10 @@
     menuToggle.focus();
   });
   document.addEventListener('pointerdown', event => { if (!event.target.closest('.topbar')) setMenu(false); });
+  // Au clavier, quitter le menu et son bouton le referme ; un clic sans cible focalisable ne compte pas
+  [menuToggle, menu].forEach(el => el.addEventListener('focusout', ({ relatedTarget: next }) => {
+    if (next && next !== menuToggle && !menu.contains(next) && !next.closest('dialog')) setMenu(false);
+  }));
   // Repère glissant : il suit la section lue, ou le lien survolé
   const ink = $('.nav-ink', menu);
   const moveInk = link => {
@@ -404,10 +412,10 @@
   const search = $('#quick-nav-search');
   const results = $('#quick-nav-results');
   const launcher = $('#quick-nav-open');
-  const plain = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const plain = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').toLowerCase().trim();
   const commands = () => [
     ...$$('.nav-link').map(link => ({ label: link.textContent, kind: 'Section', words: link.dataset.target, run: () => goTo(link.dataset.target) })),
-    ...cards.map(card => ({ label: $('h3', card).textContent, kind: tr('Projet', 'Project'), words: card.textContent, run: () => openProject(card, launcher) })),
+    ...cards.map(card => ({ label: $('h3', card).textContent, kind: tr('Projet', 'Project'), words: `${card.textContent} ${card.dataset.aliases || ''}`, run: () => openProject(card, launcher) })),
     { label: isDark() ? tr('Activer le thème clair', 'Use light theme') : tr('Activer le thème sombre', 'Use dark theme'), kind: 'Action', words: 'theme nuit jour dark light', run: () => themeToggle.click() },
     { label: tr('Switch to English', 'Passer en français'), kind: 'Action', words: 'langue language anglais francais english french', run: () => $(`[data-lang="${tr('en', 'fr')}"]`).click() }
   ];
@@ -480,7 +488,7 @@
       const used = cards.filter(card => $$('.proj-tags span', card).some(tag => canonical(tag.textContent) === link.dataset.projectTech)).length;
       const count = `${used} ${tr('projet', 'project')}${used > 1 ? 's' : ''}`;
       link.dataset.count = count;
-      link.setAttribute('aria-label', `${link.textContent} ${count} : ${tr('voir les projets', 'view projects')}`);
+      link.setAttribute('aria-label', `${link.textContent} ${count}${tr(' : voir les projets', ': view projects')}`);
     });
     moveInk();
   });

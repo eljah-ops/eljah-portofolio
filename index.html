@@ -63,7 +63,7 @@
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/IBMPlexMono-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=kira-1">
+  <link rel="stylesheet" href="styles.css?v=en-1">
 </head>
 
 <body>
@@ -175,11 +175,11 @@
         </div>
         <p id="project-empty" hidden data-i18n="projects.empty">Aucun projet présenté ne correspond à ce filtre.</p>
         <div class="proj-grid">
-        <article id="project-agents" data-aliases="agents,equipe d agents,agents ia,artist" class="proj-card wide" data-category="ia">
+        <article id="project-agents" data-aliases="agents,equipe d agents artist,equipe d agents,agents ia,artist agent team,agent team,artist" class="proj-card wide" data-category="ia">
           <div class="agent-wall" aria-hidden="true"><img src="assets/agents/cherif.webp" alt="" width="256" height="256" loading="lazy"><img src="assets/agents/sofia.webp" alt="" width="256" height="256" loading="lazy"><img src="assets/agents/ibrahima.webp" alt="" width="256" height="256" loading="lazy"><img src="assets/agents/qa.webp" alt="" width="256" height="256" loading="lazy"></div>
           <div class="proj-body">
             <span class="proj-badge on" data-i18n="projects.private">En service, dépôt privé</span>
-            <h3>Équipe d’agents Artist</h3>
+            <h3 data-i18n="projects.tAgents">Équipe d’agents Artist</h3>
             <p data-i18n="projects.pAgents">Quatre agents IA qui se répartissent une mission, du cadrage à la vérification. Je leur parle sur Telegram, par écrit ou à la voix, et je les suis dans un cockpit web.</p>
             <p class="project-role" data-i18n="projects.roleAgents">Développement du runtime · profils d’agents issus d’un catalogue partagé</p>
             <div class="proj-tags"><span>Python</span><span>FastAPI</span><span>Docker</span><span>Claude API</span><span>MCP</span><span>Qdrant</span></div>
@@ -361,9 +361,9 @@
         <li class="cert-row"><a class="name" href="attestation/administrer-systeme-linux.pdf" target="_blank" rel="noopener" data-i18n="cert.linux">Administrez un système Linux</a><span class="issuer" data-i18n="date.september14">OpenClassrooms · 14 septembre</span><span class="year">2026</span></li>
         <li class="cert-row"><a class="name" href="attestation/cisco-packet-tracer.pdf" target="_blank" rel="noopener">Getting Started with Cisco Packet Tracer</a><span class="issuer" data-i18n="date.ciscoSeptember12">Cisco Networking Academy · 12 septembre</span><span class="year">2026</span></li>
         <li class="cert-row"><a class="name" href="attestation/introduction-cybersecurite.pdf" target="_blank" rel="noopener" data-i18n="cert.cybersecurity">Introduction à la cybersécurité</a><span class="issuer" data-i18n="date.ciscoSeptember12">Cisco Networking Academy · 12 septembre</span><span class="year">2026</span></li>
-        <li class="cert-row"><a class="name" href="attestation/CERTFICAT_MISE%20EN%20VEILLE.pdf" target="_blank" rel="noopener">Mettez en place un système de veille informationnelle</a><span class="issuer" data-i18n="date.april6">OpenClassrooms · 6 avril</span><span class="year">2026</span></li>
-        <li class="cert-row"><a class="name" href="attestation/certificats_apprenez%20a%20aprendre.pdf" target="_blank" rel="noopener">Apprenez à apprendre</a><span class="issuer" data-i18n="date.april8">OpenClassrooms · 8 avril</span><span class="year">2026</span></li>
-        <li class="cert-row"><a class="name" href="attestation/certificats%20windows_serveur.pdf" target="_blank" rel="noopener">Prenez en main Windows Server</a><span class="issuer" data-i18n="date.september3">OpenClassrooms · 3 septembre</span><span class="year">2026</span></li>
+        <li class="cert-row"><a class="name" href="attestation/CERTFICAT_MISE%20EN%20VEILLE.pdf" target="_blank" rel="noopener" data-i18n="cert.monitoring">Mettez en place un système de veille informationnelle</a><span class="issuer" data-i18n="date.april6">OpenClassrooms · 6 avril</span><span class="year">2026</span></li>
+        <li class="cert-row"><a class="name" href="attestation/certificats_apprenez%20a%20aprendre.pdf" target="_blank" rel="noopener" data-i18n="cert.learning">Apprenez à apprendre</a><span class="issuer" data-i18n="date.april8">OpenClassrooms · 8 avril</span><span class="year">2026</span></li>
+        <li class="cert-row"><a class="name" href="attestation/certificats%20windows_serveur.pdf" target="_blank" rel="noopener" data-i18n="cert.windows">Prenez en main Windows Server</a><span class="issuer" data-i18n="date.september3">OpenClassrooms · 3 septembre</span><span class="year">2026</span></li>
         <li class="cert-row"><span class="name">Figma UI/UX Design</span><span class="issuer">Udemy</span><span class="year">2025</span></li>
         <li class="cert-row"><span class="name">GitHub Foundations</span><span class="issuer">GitHub</span><span class="year">2024</span></li>
         <li class="cert-row"><span class="name">Cisco Networking Basics</span><span class="issuer">Cisco</span><span class="year">2024</span></li>
@@ -477,9 +477,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=plex-1" defer></script>
+  <script src="site.js?v=en-1" defer></script>
   <script src="motion.js?v=kira-1" defer></script>
-  <script src="chatbot.js?v=kira-1" defer></script>
+  <script src="chatbot.js?v=en-1" defer></script>
 </body>
 
 </html>
