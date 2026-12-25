@@ -62,7 +62,7 @@
   </script>
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=cable-7">
+  <link rel="stylesheet" href="styles.css?v=cable-8">
 </head>
 
 <body>
@@ -77,7 +77,7 @@
       <a href="#savoir-faire" class="nav-link" data-target="savoir-faire" data-i18n="nav.skills">Compétences</a>
       <a href="#parcours" class="nav-link" data-target="parcours" data-i18n="nav.path">Parcours</a>
       <a href="#contact" class="nav-link" data-target="contact" data-i18n="nav.contact">Contact</a>
-      <a class="nav-cv" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
+      <a class="nav-cv" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf?v=2026-12" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
       <div class="prefs">
         <div class="lang-toggle" role="group" aria-label="Langue" data-en-label="Language"><button type="button" data-lang="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button></div>
         <button id="theme-toggle" type="button">Nuit</button>
@@ -95,7 +95,7 @@
           <p class="hero-lede" data-i18n="hero.lede">Je conçois des applications web et des équipes d’agents IA qui prennent en charge les tâches répétitives. Du besoin à la mise en ligne, je construis, je teste et j’améliore.</p>
           <div class="hero-actions">
             <a class="btn solid" href="#projets" data-i18n="interactive.explore">Explorer mes projets</a>
-            <a class="btn" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
+            <a class="btn" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf?v=2026-12" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
           </div>
           <p class="hero-tagline" data-i18n="hero.tagline">Ouvert aux stages, alternances et missions freelance, à Dakar ou à distance.</p>
         </div>
@@ -323,7 +323,8 @@
         <h2 data-i18n="journey.title">Mon parcours</h2>
         <ol>
           <li class="role-row"><p class="when" data-i18n="journey.techlab.when">Depuis décembre 2026</p><div><h3 data-i18n="journey.techlab.role">Responsable du pôle Atelier, mentorat et projet</h3><p class="where">TechLab</p></div></li>
-          <li class="role-row"><p class="when" data-i18n="journey.estm.when">En cours</p><div><h3 data-i18n="journey.estm.role">Étudiant en Génie Logiciel et Administration Réseau</h3><p class="where">ESTM</p></div></li>
+          <li class="role-row"><p class="when" data-i18n="journey.estm.when">Depuis 2025</p><div><h3 data-i18n="journey.estm.role">Étudiant en Génie Logiciel et Administration Réseau</h3><p class="where">ESTM</p></div></li>
+          <li class="role-row"><p class="when" data-i18n="journey.bt.when">Formation précédente</p><div><h3 data-i18n="journey.bt.role">Brevet de Technicien en Électrotechnique</h3><p class="where">CFPT Sénégal-Japon</p></div></li>
         </ol>
       </div>
       <div class="wrap split">
@@ -399,7 +400,7 @@
           <div class="hero-actions">
             <a class="btn solid" href="mailto:dialloelijahismael@gmail.com" data-i18n="contact.write">Échangeons par email</a>
             <a class="btn" href="tel:+221775979841" data-i18n="contact.call">Appeler</a>
-            <a class="btn" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
+            <a class="btn" href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf?v=2026-12" target="_blank" rel="noopener" data-i18n="nav.cv">Voir le CV</a>
           </div>
         </div>
         <dl class="facts">
@@ -420,7 +421,7 @@
           <a href="https://www.linkedin.com/in/elijah-ismael-diallo-236178422/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href="https://github.com/eljah-ops" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://www.credly.com/users/elijah-diallo.f6954987" target="_blank" rel="noopener noreferrer">Credly</a>
-          <a href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf" download data-i18n="hero.cv">Télécharger le CV</a>
+          <a href="cv.pdf/CV_Elijah_Diallo_Full_Stack.pdf?v=2026-12" download data-i18n="hero.cv">Télécharger le CV</a>
           <button id="quick-nav-open" type="button" aria-haspopup="dialog" aria-controls="quick-nav" hidden><span data-i18n="interactive.navigate">Navigation rapide</span> <kbd>Ctrl K</kbd></button>
           <a href="#accueil" data-i18n="scroll.aria">Retour en haut</a>
       </div>
@@ -458,9 +459,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=cable-7" defer></script>
-  <script src="motion.js?v=cable-7" defer></script>
-  <script src="chatbot.js?v=cable-7" defer></script>
+  <script src="site.js?v=cable-8" defer></script>
+  <script src="motion.js?v=cable-8" defer></script>
+  <script src="chatbot.js?v=cable-8" defer></script>
 </body>
 
 </html>
