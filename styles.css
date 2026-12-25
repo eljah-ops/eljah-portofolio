@@ -250,38 +250,34 @@ figcaption b,figcaption span{display:block}
 .foot-links button:hover{text-decoration:underline}
 kbd{font:inherit;font-size:14px;border:1px solid currentColor;border-radius:4px;padding:1px 6px}
 
-/* Jack */
-.jack{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:flex-end;gap:10px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.jack>*{pointer-events:auto}
-.jack-body{width:88px;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
-.jack-body:hover{transform:translateY(-5px) scale(1.06)}
-.jack-body:active{transform:scale(.94)}
-.jack-body:focus-visible{outline-color:var(--accent);border-radius:28px;box-shadow:0 0 0 3px #06282e}
-.jack-body .jack-art{filter:drop-shadow(0 8px 12px #02161a4d)}
-.jack-art{display:block;width:100%;overflow:visible}
-.jack-art .shell{fill:#ff8a6d}.jack-art .shade{fill:#e2603f}.jack-art .clip{fill:#e2603f}
-.jack-art .pins{fill:none;stroke:#ffe2a6;stroke-width:4.5;stroke-linecap:round}
-.jack-art .tail{fill:none;stroke:#e2603f;stroke-width:9;stroke-linecap:round}
-.jack-art .rim{fill:none;stroke:#06282e;stroke-width:3.5}
-.jack-art .face{fill:#06282e}
-.jack-art .eyes{fill:#9df5e3;transform-origin:60px 59px;animation:blink 5.5s infinite}
-.jack-art .eyes rect{transition:height .2s,y .2s}
-.jack-art .mouth{fill:none;stroke:#9df5e3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transition:fill .2s}
-.jack-body:hover .mouth,.jack-art.happy .mouth{fill:#9df5e3}
-.jack-body:hover .eyes rect{height:11px;y:54px}
-.jack-body .head{animation:float 4.5s ease-in-out infinite}
-.jack-body .tail{transform-origin:60px 104px;animation:swing 4.5s ease-in-out infinite}
-.jack.hop .jack-art{animation:hop .7s cubic-bezier(.3,1.5,.5,1)}
+/* Kira */
+.kira-defs{position:absolute}
+.kira{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:flex-end;gap:10px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.kira>*{pointer-events:auto}
+.kira-body{width:88px;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.kira-body:hover{transform:translateY(-5px) scale(1.06)}
+.kira-body:active{transform:scale(.94)}
+.kira-body:focus-visible{outline-color:var(--accent);border-radius:36px;box-shadow:0 0 0 3px #06282e}
+.kira-body .kira-art{filter:drop-shadow(0 5px 8px #02161a40)}
+.kira-art{display:block;width:100%;overflow:visible}
+.kira-art .line{stroke:#77869b;stroke-width:.9;stroke-linejoin:round}
+.kira-art .panel{fill:none;stroke:#8a92a4;stroke-width:1.8;stroke-linejoin:round}
+.kira-art .eyes{transform-origin:60px 41px;animation:blink 5.5s infinite}
+.kira-art .mouth{transform-origin:60px 52px;transition:transform .2s}
+.kira-body:hover .mouth{transform:scale(1.25)}
+.kira-body .head{animation:float 4.5s ease-in-out infinite}
+.kira-body .arm{transform-origin:24px 84px;animation:swing 4.5s ease-in-out infinite}
+.kira.hop .kira-art{animation:hop .7s cubic-bezier(.3,1.5,.5,1)}
 @keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
 @keyframes float{50%{transform:translateY(-4px)}}
-@keyframes swing{50%{transform:rotate(-9deg)}}
+@keyframes swing{50%{transform:rotate(5deg)}}
 @keyframes hop{35%{transform:translateY(-14px) rotate(5deg)}65%{transform:translateY(0) scale(1.05,.95)}}
-.jack-says{display:flex;align-items:flex-start;max-width:290px;margin-bottom:58px;background:#fff;color:#06282e;border-radius:22px 22px 6px 22px;box-shadow:0 14px 36px #02161a47,0 0 0 1px #06282e14;transform-origin:100% 100%;animation:pop .45s cubic-bezier(.3,1.45,.5,1) both}
-.jack-talk{padding:14px 0 15px 18px;text-align:left;font-size:15px;line-height:1.35;font-weight:400}
-.jack-talk:hover{text-decoration:underline;text-underline-offset:.2em}
-.jack-hush{flex:none;display:grid;place-items:center;width:44px;height:44px;color:#45616a}
-.jack-hush svg{width:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.jack-says :focus-visible{outline-color:#06282e;outline-offset:-3px;border-radius:22px}
+.kira-says{display:flex;align-items:flex-start;max-width:290px;margin-bottom:58px;background:#fff;color:#06282e;border-radius:22px 22px 6px 22px;box-shadow:0 14px 36px #02161a47,0 0 0 1px #06282e14;transform-origin:100% 100%;animation:pop .45s cubic-bezier(.3,1.45,.5,1) both}
+.kira-talk{padding:14px 0 15px 18px;text-align:left;font-size:15px;line-height:1.35;font-weight:400}
+.kira-talk:hover{text-decoration:underline;text-underline-offset:.2em}
+.kira-hush{flex:none;display:grid;place-items:center;width:44px;height:44px;color:#45616a}
+.kira-hush svg{width:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.kira-says :focus-visible{outline-color:#06282e;outline-offset:-3px;border-radius:22px}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.7)}}
 .still *,.still *::before{animation:none!important}
 
@@ -315,7 +311,7 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
 @keyframes chat-in{from{opacity:0;transform:translateY(28px) scale(.86)}}
 @keyframes fade{from{opacity:0}}
 .chat-head{display:flex;align-items:center;gap:13px;padding:14px 12px 14px 18px;background:#0a434c;color:#fff}
-.chat-head .jack-art{width:46px;flex:none;margin-bottom:-8px}
+.chat-head .kira-art{width:60px;height:50px;flex:none;align-self:flex-end;margin:0 -7px -14px;overflow:hidden}
 .chat-head div{flex:1;line-height:1.25}
 .chat-head strong{display:block;font-size:21px;font-weight:600}
 .chat-head small{font-size:14.5px;color:#c3dcdc}
@@ -417,7 +413,7 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   .role-row{grid-template-columns:minmax(0,1fr)}
   .hero-text{padding-bottom:22px}
   .hero-actions{gap:10px}.hero-actions .btn{padding-inline:17px}
-  .jack-body{width:70px}.jack.duck{transform:translateY(54px)}.jack-says{max-width:min(262px,68vw);margin-bottom:40px}
+  .kira-body{width:70px}.kira.duck{transform:translateY(54px)}.kira-says{max-width:min(262px,68vw);margin-bottom:40px}
   .motion-toggle{bottom:2px}
   section{padding-block:60px}
   .hero{padding-block:calc(var(--bar) + 8px) 52px}

@@ -63,7 +63,7 @@
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/IBMPlexMono-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=focus-1">
+  <link rel="stylesheet" href="styles.css?v=kira-1">
 </head>
 
 <body>
@@ -444,10 +444,12 @@
     </div>
   </footer>
 
-  <aside class="jack" hidden aria-label="Jack">
-    <div class="jack-says" hidden><button type="button" class="jack-talk" data-open-guide></button><button type="button" class="jack-hush" aria-label="Masquer les messages de Jack" data-en-label="Hide Jack’s messages"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
-    <button type="button" class="jack-body" data-open-guide aria-label="Jack, le guide du portfolio : poser une question" data-en-label="Jack, the portfolio guide: ask a question">
-      <svg class="jack-art" viewBox="0 0 120 136" aria-hidden="true"><path class="tail" d="M60 104c0 22 30 8 29 28"/><g class="head"><rect class="clip" x="40" y="3" width="40" height="20" rx="7"/><rect class="shell" x="8" y="13" width="104" height="94" rx="32"/><path class="shade" d="M8 72c0 17 13 27 32 27h40c19 0 32-10 32-27v3c0 19-13 32-32 32H40C21 107 8 94 8 75Z"/><path class="pins" d="M36 22v9M44 22v9M52 22v9M60 22v9M68 22v9M76 22v9M84 22v9"/><rect class="rim" x="8" y="13" width="104" height="94" rx="32"/><rect class="face" x="20" y="38" width="80" height="50" rx="22"/><g class="look"><g class="eyes"><rect x="37" y="50" width="11" height="18" rx="5.5"/><rect x="72" y="50" width="11" height="18" rx="5.5"/></g><path class="mouth" d="M52 73q8 7 16 0"/></g></g></svg>
+  <!-- Dégradés de Kira, partagés avec le guide : hors de l’aside, qui peut être masqué -->
+  <svg class="kira-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="kira-shell" x2="0" y2="1"><stop stop-color="#eceff8"/><stop offset=".5" stop-color="#dfe4f0"/><stop offset="1" stop-color="#a3aabb"/></linearGradient><linearGradient id="kira-side"><stop stop-color="#e3e7f1"/><stop offset="1" stop-color="#9da4b5"/></linearGradient><linearGradient id="kira-neck" x2="0" y2="1"><stop stop-color="#868d9e"/><stop offset="1" stop-color="#c6cbd7"/></linearGradient><radialGradient id="kira-visor"><stop stop-color="#1c4b68"/><stop offset="1" stop-color="#051722"/></radialGradient><radialGradient id="kira-glow"><stop stop-color="#8af6ff"/><stop offset="1" stop-color="#45d6ea"/></radialGradient><radialGradient id="kira-floor"><stop stop-color="#02161a" stop-opacity=".4"/><stop offset="1" stop-color="#02161a" stop-opacity="0"/></radialGradient></defs></svg>
+  <aside class="kira" hidden aria-label="Kira">
+    <div class="kira-says" hidden><button type="button" class="kira-talk" data-open-guide></button><button type="button" class="kira-hush" aria-label="Masquer les messages de Kira" data-en-label="Hide Kira’s messages"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+    <button type="button" class="kira-body" data-open-guide aria-label="Kira, le guide du portfolio : poser une question" data-en-label="Kira, the portfolio guide: ask a question">
+      <svg class="kira-art" viewBox="0 0 120 148" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><ellipse cx="60" cy="144" rx="20" ry="3.5" fill="url(#kira-floor)"/><g class="line"><path class="arm" d="M36 80C18 73 6 95 1.2 113c-2 10 3 17 9.5 17s8.5-5 9.5-11q1.5-9 5.8-17Z" fill="url(#kira-side)"/><g transform="matrix(-1 0 0 1 120 0)"><path class="arm" d="M36 80C18 73 6 95 1.2 113c-2 10 3 17 9.5 17s8.5-5 9.5-11q1.5-9 5.8-17Z" fill="url(#kira-side)"/></g><path d="M60 70c24 0 37 9 37 25 0 24-17 41-37 41S23 119 23 95c0-16 13-25 37-25Z" fill="url(#kira-shell)"/></g><path d="M84 74c9 4 13 11 13 21 0 24-17 41-36 41 24-9 32-37 23-62Z" fill="#7f889c" opacity=".18"/><path class="panel" d="M24.5 104.5q9 4 18 5v5q17.5 3 35 0v-5q9-1 18-5"/><path d="M29 101c-3-10 1-19 8-21 6-1 6 3 3 6-4 4-5 9-6 14s-4 4-5 1Z" fill="#fff" opacity=".85"/><path d="M45 64h30v11q-4 8-15 8t-15-8Z" fill="url(#kira-neck)"/><g class="head"><g class="line"><path d="M44 12c0-7 6-10 16-10s16 3 16 10Z" fill="url(#kira-shell)"/><rect x="7" y="28" width="20" height="24" rx="9" fill="url(#kira-side)"/><rect x="93" y="28" width="20" height="24" rx="9" fill="url(#kira-side)"/><path d="M60 8c26 0 45 5 45 25v15c0 18-19 23-45 23s-45-5-45-23V33C15 13 34 8 60 8Z" fill="url(#kira-shell)"/></g><path d="M20 25c2-6 8-9 16-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M60 18.5c24 0 39.5 4 39.5 17V48c0 15-15.5 19-39.5 19s-39.5-4-39.5-19V35.5c0-13 15.5-17 39.5-17Z" fill="url(#kira-visor)"/><g class="look" fill="url(#kira-glow)"><g class="eyes"><path d="M34 44c0-5 3-8 7-8s7 3 7 8c0 1.5-1 1.7-2.5 1.4q-4.5-.9-9 0C35 45.7 34 45.5 34 44Z"/><path d="M72 44c0-5 3-8 7-8s7 3 7 8c0 1.5-1 1.7-2.5 1.4q-4.5-.9-9 0C73 45.7 72 45.5 72 44Z"/></g><path class="mouth" d="M55 52h10q1.5 0 1.3 1.5c-.8 7-11.8 7-12.6 0Q53.5 52 55 52Z"/></g></g></svg>
     </button>
   </aside>
 
@@ -476,8 +478,8 @@
   </dialog>
 
   <script src="site.js?v=plex-1" defer></script>
-  <script src="motion.js?v=plex-1" defer></script>
-  <script src="chatbot.js?v=plex-1" defer></script>
+  <script src="motion.js?v=kira-1" defer></script>
+  <script src="chatbot.js?v=kira-1" defer></script>
 </body>
 
 </html>

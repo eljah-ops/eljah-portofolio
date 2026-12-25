@@ -1,4 +1,4 @@
-/* Le vivant : réseau protégé de l'accueil, démonstration des agents, Jack le compagnon.
+/* Le vivant : réseau protégé de l'accueil, démonstration des agents, Kira le compagnon.
    Rien ici n'est indispensable : sans script ou en mouvement réduit, la page reste complète. */
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -271,23 +271,24 @@
   const nodeSizes = new ResizeObserver(() => { buildWires(); renderFlow(shown); });
   Object.values(nodes).forEach(el => nodeSizes.observe(el));
 
-  /* ---------- Jack, le compagnon ---------- */
-  const jack = $('.jack');
-  const bubble = $('.jack-says');
-  const look = $('.look', jack);
+  /* ---------- Kira, le compagnon ---------- */
+  const kira = $('.kira');
+  const bubble = $('.kira-says');
+  const body = $('.kira-body');
+  const look = $('.look', body);
   const gaze = { x: 0, y: 0, tx: 0, ty: 0, frame: 0 };
-  let bubbleTimer, quiet = stored('jack') === 'quiet';
+  let bubbleTimer, quiet = stored('kira') === 'quiet';
   const hush = () => { bubble.hidden = true; clearTimeout(bubbleTimer); };
   function say(text) {
     if (quiet || $('dialog[open]')) return;
-    $('.jack-talk', bubble).textContent = text;
+    $('.kira-talk', bubble).textContent = text;
     bubble.hidden = false;
-    jack.classList.remove('hop'); void jack.offsetWidth; jack.classList.add('hop');
+    kira.classList.remove('hop'); void kira.offsetWidth; kira.classList.add('hop');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(hush, 6500);
   }
-  $('.jack-hush', jack).addEventListener('click', () => { quiet = true; store('jack', 'quiet'); hush(); $('.jack-body').focus(); });
-  $$('[data-open-guide]', jack).forEach(button => button.addEventListener('click', hush));
+  $('.kira-hush', kira).addEventListener('click', () => { quiet = true; store('kira', 'quiet'); hush(); body.focus(); });
+  $$('[data-open-guide]', kira).forEach(button => button.addEventListener('click', hush));
   // Le regard glisse vers le curseur au lieu de sauter
   const follow = () => {
     gaze.x += (gaze.tx - gaze.x) * .14; gaze.y += (gaze.ty - gaze.y) * .14;
@@ -296,33 +297,33 @@
   };
   addEventListener('pointermove', event => {
     if (paused) return;
-    const rect = jack.getBoundingClientRect();
-    const dx = event.clientX - rect.right + 38, dy = event.clientY - rect.bottom + 48, d = Math.hypot(dx, dy) || 1;
+    const rect = body.getBoundingClientRect(); // centre du visage : 29 % de la hauteur
+    const dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height * .29, d = Math.hypot(dx, dy) || 1;
     const reach = Math.min(1, d / 160);
     gaze.tx = dx / d * reach * 9; gaze.ty = dy / d * reach * 5;
     if (!gaze.frame) gaze.frame = requestAnimationFrame(follow);
   }, { passive: true });
   const LINES = {
-    orchestration: ['Faites défiler : la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],
-    projets: ['Un projet vous intrigue ? Je peux vous en dire plus.', 'Curious about a project? I can tell you more.'],
+    orchestration: ['Faites défiler\u00a0: la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],
+    projets: ['Un projet vous intrigue\u00a0? Je peux vous en dire plus.', 'Curious about a project? I can tell you more.'],
     'savoir-faire': ['Touchez un logo pour voir les projets où il sert.', 'Tap a logo to see the projects that use it.'],
     contact: ['Elijah répond par email ou par téléphone.', 'You can reach Elijah by email or phone.']
   };
   const told = new Set();
   const watch = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
-    if (!isIntersecting || told.has(target.id) || innerWidth < 800) return; // sur téléphone, Jack ne coupe pas la lecture
+    if (!isIntersecting || told.has(target.id) || innerWidth < 800) return; // sur téléphone, Kira ne coupe pas la lecture
     told.add(target.id);
     say(tr(...LINES[target.id]));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  jack.hidden = false;
+  kira.hidden = false;
   Object.keys(LINES).forEach(id => watch.observe(document.getElementById(id)));
-  setTimeout(() => { if (scrollY < 200) say(tr('Bonjour, moi c’est Jack. Une question sur Elijah ? Touchez-moi.', 'Hi, I’m Jack. A question about Elijah? Tap me.')); }, 2200);
-  // Sur téléphone, Jack se baisse pendant la lecture et revient quand on remonte
+  setTimeout(() => { if (scrollY < 200) say(tr('Bonjour, moi c’est Kira. Une question sur Elijah\u00a0? Touchez-moi.', 'Hi, I’m Kira. A question about Elijah? Tap me.')); }, 2200);
+  // Sur téléphone, Kira se baisse pendant la lecture et revient quand on remonte
   let lastY = scrollY;
   addEventListener('scroll', () => {
     if (Math.abs(scrollY - lastY) < 12) return;
     const down = scrollY > lastY && scrollY > 300;
-    jack.classList.toggle('duck', down);
+    kira.classList.toggle('duck', down);
     if (down && innerWidth < 800) hush();
     lastY = scrollY;
   }, { passive: true });
