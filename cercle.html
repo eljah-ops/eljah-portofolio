@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cercle, étude de cas — Elijah Ismael Diallo</title>
+  <meta name="description" content="Comment quatre agents IA, sous supervision humaine, ont construit une tontine sans trésorier sur le réseau de test Stellar : rôle, choix, refus et limites.">
+  <meta name="theme-color" content="#0a434c">
+  <link rel="canonical" href="https://elijahdev.me/cercle.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://elijahdev.me/cercle.html">
+  <meta property="og:title" content="Cercle, étude de cas — Elijah Ismael Diallo">
+  <meta property="og:description" content="Une tontine sans trésorier, construite par quatre agents IA sous supervision humaine.">
+  <meta property="og:image" content="https://elijahdev.me/assets/profile/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg">
+  <link rel="apple-touch-icon" href="assets/logo/logo-180.png">
+  <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
+  <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=cas-1">
+  <link rel="stylesheet" href="cas.css?v=cas-1">
+</head>
+
+<body class="case">
+  <a class="skip-link" href="#contenu" data-en="Skip to content">Aller au contenu</a>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="assets/logo/logo.svg" alt="" width="36" height="36">Elijah Diallo</a>
+    <div class="case-tools">
+      <a class="back" href="./#projets" data-en="All projects">Tous les projets</a>
+      <div class="prefs" hidden><div class="lang-toggle" role="group" aria-label="Langue" data-en-label="Language"><button type="button" data-lang="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button></div><button id="theme-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></g></svg><span>Nuit</span></button></div>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="hero-tone case-hero">
+      <div class="wrap">
+        <div>
+          <p class="case-kind" data-en="Case study · December 2026">Étude de cas · Décembre 2026</p>
+          <h1 data-en="Cercle, a savings circle without a treasurer">Cercle, la tontine sans trésorier</h1>
+          <p class="case-lede" data-en="In a tontine, one person holds everybody’s money. Cercle gives that role to a smart contract. Four AI agents built it, supervised by two humans.">Dans une tontine, une personne garde l’argent de tout le monde. Cercle confie ce rôle à un contrat intelligent. Quatre agents IA l’ont construit, sous la supervision de deux humains.</p>
+          <div class="hero-actions"><a class="btn solid" href="https://eljah-ops.github.io/stellar-tontine/" target="_blank" rel="noopener" data-en="Try Cercle ↗">Essayer Cercle ↗</a><a class="btn" href="https://github.com/eljah-ops/stellar-tontine" target="_blank" rel="noopener" data-en="Read the code ↗">Lire le code ↗</a></div>
+        </div>
+        <dl class="facts">
+          <div><dt data-en="My role">Mon rôle</dt><dd data-en="Supervisor">Superviseur</dd></div>
+          <div><dt data-en="Context">Cadre</dt><dd>Stellar Hacks: Full Orbit</dd></div>
+          <div><dt data-en="Technologies">Technologies</dt><dd>Rust, Soroban, React, TypeScript</dd></div>
+          <div><dt data-en="Status">Statut</dt><dd data-en="Test network prototype">Prototype sur réseau de test</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap case-row">
+      <h2 data-en="The problem">Le problème</h2>
+      <div class="prose">
+        <p data-en="Tontines are a common way to save together in West Africa: everyone contributes each round, and a different person receives the pot. It all rests on whoever holds the money.">La tontine est une façon courante d’épargner ensemble en Afrique de l’Ouest : chacun cotise à chaque tour, et une personne différente reçoit la cagnotte. Tout repose sur celui qui garde l’argent.</p>
+        <p data-en="Two things can go wrong: the treasurer disappears, or a member stops paying. Cercle had to answer both without adding a new middleman.">Deux choses peuvent mal tourner : le trésorier disparaît, ou un membre cesse de payer. Cercle devait répondre aux deux sans ajouter un nouvel intermédiaire.</p>
+      </div>
+    </section>
+
+    <section class="wrap case-row">
+      <h2 data-en="Who did what">Qui a fait quoi</h2>
+      <div>
+        <div class="prose"><p data-en="I did not write this code line by line. With Mohamed Bakhoum, I supervised a team of agents with separate roles. The one who tests is never the one who codes.">Je n’ai pas écrit ce code ligne par ligne. J’ai supervisé, avec Mohamed Bakhoum, une équipe d’agents aux rôles séparés. Celui qui teste n’est jamais celui qui code.</p></div>
+        <dl class="crew-list">
+          <div><dt><img src="assets/agents/cherif.webp" alt="" width="40" height="40">Cherif</dt><dd data-en="Scope, architecture and plan">Portée, architecture et plan</dd></div>
+          <div><dt><img src="assets/agents/ibrahima.webp" alt="" width="40" height="40">Ibrahima</dt><dd data-en="Smart contract and deployment">Contrat intelligent et mise en service</dd></div>
+          <div><dt><img src="assets/agents/sofia.webp" alt="" width="40" height="40">Sofia</dt><dd data-en="Web interface, designed for phones first">Interface web, pensée d’abord pour le téléphone</dd></div>
+          <div><dt><img src="assets/agents/qa.webp" alt="" width="40" height="40">Cherif QA</dt><dd data-en="Independent testing, with the right to refuse">Tests indépendants, avec le droit de refuser</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="tint case-play" aria-labelledby="play-title">
+      <div class="wrap">
+        <div class="ring" id="ring" data-step="0">
+          <svg viewBox="0 0 440 400" aria-hidden="true">
+            <circle class="orbit" cx="220" cy="205" r="140"/>
+            <g class="lines"><path data-line="a" d="M220 65V152"/><path data-line="b" d="M341 275 266 232"/><path data-line="c" d="M99 275 174 232"/></g>
+            <circle class="pot" cx="220" cy="205" r="54"/><text class="sum" x="220" y="204" id="ring-sum">1,50</text><text class="unit" x="220" y="225">USDC</text>
+            <g data-member="a"><circle cx="220" cy="65" r="34"/><text x="220" y="73">A</text></g>
+            <g data-member="b"><circle cx="341" cy="275" r="34"/><text x="341" y="283">B</text></g>
+            <g data-member="c"><circle cx="99" cy="275" r="34"/><text x="99" y="283">C</text></g>
+          </svg>
+        </div>
+        <div>
+          <h2 id="play-title" data-en="What happens when someone does not pay?">Que se passe-t-il si quelqu’un ne paie pas ?</h2>
+          <p data-en="The cycle below really took place on 22 December 2026, with test USDC: three members, 0.50 per round, and one deliberate default.">Le cycle ci-dessous a vraiment eu lieu le 22 décembre 2026, avec des USDC de test : trois membres, 0,50 par tour, et un défaut volontaire.</p>
+          <ol class="play-steps">
+            <li data-sum="1,50"><b data-en="Everyone locks a deposit">Chacun dépose une caution</b> <span data-en="Three times 0.50. The contract holds 1.50.">Trois fois 0,50. Le contrat garde 1,50.</span> <a href="https://stellar.expert/explorer/testnet/tx/58af74aa827472d7f88042812dcc4364a92cba8596f3be3a09e70a3a40824d82" target="_blank" rel="noopener" data-en="Transaction ↗">Transaction ↗</a></li>
+            <li data-sum="2,50"><b data-en="Round 1: A and B pay, C does not">Tour 1 : A et B cotisent, C ne paie pas</b> <span data-en="The contract waits until the grace period ends.">Le contrat attend la fin du délai de grâce.</span> <a href="https://stellar.expert/explorer/testnet/tx/50a6875971f8ecd6cc6f913e2a7a9bbe3e8f71590fd48ff48d13fafaca96198d" target="_blank" rel="noopener" data-en="Transaction ↗">Transaction ↗</a></li>
+            <li data-sum="2,50"><b data-en="C’s deposit covers the gap">La caution de C couvre sa part</b> <span data-en="A is owed the full pot, and C’s default becomes public.">A a droit à la cagnotte complète, et le défaut de C devient public.</span> <a href="https://stellar.expert/explorer/testnet/tx/ac15b8f8183444ea572857056a3f5fbaa7f8cff8832ce02c051927ea9df9662f" target="_blank" rel="noopener" data-en="Transaction ↗">Transaction ↗</a></li>
+            <li data-sum="5,50"><b data-en="Rounds 2 and 3: everyone pays">Tours 2 et 3 : tout le monde paie</b> <span data-en="B, then C, are owed their pot.">B puis C ont droit à leur cagnotte.</span> <a href="https://stellar.expert/explorer/testnet/tx/f6c11620e88b535ed8b341868e5702382d8134f090fece8b9b2c3225218d628b" target="_blank" rel="noopener" data-en="Transaction ↗">Transaction ↗</a></li>
+            <li data-sum="0,00"><b data-en="Everyone withdraws">Chacun retire son dû</b> <span data-en="A and B receive 2.00. C receives 1.50: the deposit was used. Nothing is left in the contract.">A et B reçoivent 2,00. C reçoit 1,50 : sa caution a servi. Il ne reste rien dans le contrat.</span> <a href="https://stellar.expert/explorer/testnet/tx/e43777dd8cb412492bc76e7fa296e757897e6601c2f604901764e25203fa51bc" target="_blank" rel="noopener" data-en="Transaction ↗">Transaction ↗</a></li>
+          </ol>
+          <div class="play-nav" hidden><button type="button" class="btn" id="play-prev" disabled><span data-en="Previous">Précédent</span></button><button type="button" class="btn solid" id="play-next"><span data-en="Next step">Étape suivante</span></button><span id="play-count">1/5</span></div>
+          <p class="sr-only" id="play-live" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap case-row">
+      <h2 data-en="The choices">Les choix</h2>
+      <dl class="choices">
+        <div><dt data-en="No server">Aucun serveur</dt><dd data-en="A server holding the funds would have recreated the treasurer. The contract is the only referee, and the interface simply reads it.">Un serveur qui garde les fonds aurait recréé le trésorier. Le contrat est le seul arbitre, et l’interface ne fait que le lire.</dd></div>
+        <div><dt data-en="Nobody to wait for">Personne à attendre</dt><dd data-en="Any member can settle a finished round, with no administrator to wait for.">N’importe quel membre peut clôturer un tour terminé, sans attendre d’administrateur.</dd></div>
+        <div><dt data-en="Everyone withdraws their own share">Chacun retire sa part</dt><dd data-en="The pot is not sent, it is withdrawn. One broken account never blocks the group.">La cagnotte n’est pas envoyée, elle est retirée. Un compte en panne ne bloque pas le groupe.</dd></div>
+        <div><dt data-en="No random draw">Pas de tirage au sort</dt><dd data-en="Randomness can be gamed on a blockchain. The supervisors removed it: joining order can be checked.">Le hasard peut être manipulé sur une blockchain. Les superviseurs l’ont retiré : l’ordre d’arrivée se vérifie.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap case-row">
+      <h2 data-en="What went wrong">Ce qui a coincé</h2>
+      <ol class="snags">
+        <li><h3 data-en="The contract was refused the first time">Le contrat refusé une première fois</h3><p data-en="Cherif QA found that you could join with nothing at stake, set one-second rounds and freeze a circle with a huge amount. Ibrahima added a required deposit, minimum durations and a cap. The second review passed.">Cherif QA a trouvé qu’on pouvait entrer sans rien risquer, régler des tours d’une seconde et bloquer un cercle avec un montant énorme. Ibrahima a imposé une caution, des durées minimales et un plafond. La deuxième revue a été acceptée.</p></li>
+        <li><h3 data-en="Then the whole project was refused">Le projet refusé juste après</h3><p data-en="The contract worked, but a visitor could not try it: they had no demo token. The network’s native token, free on the test network, became the default choice.">Le contrat marchait, mais un visiteur ne pouvait pas l’essayer : il lui manquait le jeton de démonstration. Le jeton natif du réseau, gratuit sur le réseau de test, est devenu le choix par défaut.</p></li>
+        <li><h3 data-en="A network that suddenly cost too much">Un réseau soudain trop cher</h3><p data-en="On 22 December, creating a circle became impossible: storage costs on the test network had soared. The app now explains it clearly. The next day, the cost had dropped and a new circle could be created.">Le 22 décembre, créer un cercle est devenu impossible : le coût de stockage du réseau de test avait explosé. L’application l’explique maintenant clairement. Le lendemain, le coût était retombé et un nouveau cercle a pu être créé.</p></li>
+      </ol>
+    </section>
+
+    <section class="wrap case-row">
+      <h2 data-en="The result">Le résultat</h2>
+      <div>
+        <div class="prose">
+          <p data-en="A contract deployed on the test network, an installable app in French and English, and &lt;strong&gt;52 passing tests&lt;/strong&gt;. The full cycle in test USDC took &lt;strong&gt;24 transactions&lt;/strong&gt;, all open to inspection.">Un contrat déployé sur le réseau de test, une application installable en français et en anglais, et <strong>52 tests</strong> qui passent. Le cycle complet en USDC de test compte <strong>24 transactions</strong>, toutes consultables.</p>
+          <a class="project-link" href="https://eljah-ops.github.io/stellar-tontine/#/preuves" target="_blank" rel="noopener" data-en="See the proofs in the app ↗">Voir les preuves dans l’application ↗</a>
+        </div>
+        <div class="shots">
+          <figure><img src="assets/projects/cercle-visite.webp" alt="" width="408" height="882" loading="lazy"><figcaption data-en="The guided tour explains a tontine in five steps.">La visite guidée explique une tontine en cinq étapes.</figcaption></figure>
+          <figure><img src="assets/projects/cercle-preuves.webp" alt="" width="408" height="883" loading="lazy"><figcaption data-en="The proofs page re-reads every transaction from the network.">La page de preuves relit chaque transaction sur le réseau.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap case-row">
+      <h2 data-en="What I do not hide">Ce que je ne cache pas</h2>
+      <div class="prose">
+        <p data-en="Cercle is a prototype. No third party has audited it, and it must not receive real money.">Cercle est un prototype. Il n’a pas été audité par un tiers et ne doit pas recevoir de vrai argent.</p>
+        <p data-en="A member served first can still leave with a gain: the deposit limits the loss, it does not remove it. Removing it would take a deposit so high that the tontine would lose its point.">Un membre servi en premier peut encore partir avec un gain : la caution limite la perte, elle ne la supprime pas. La supprimer demanderait une caution si haute que la tontine perdrait son intérêt.</p>
+      </div>
+    </section>
+
+    <section class="hero-tone case-end">
+      <div class="wrap">
+        <h2 data-en="Something to build, or to check?">Un projet à construire ou à vérifier ?</h2>
+        <div class="hero-actions"><a class="btn solid" href="./#contact" data-en="Contact me">Me contacter</a><a class="btn" href="./#projets" data-en="See the other projects">Voir les autres projets</a></div>
+      </div>
+    </section>
+  </main>
+  <script src="cas.js?v=cas-1" defer></script>
+</body>
+
+</html>

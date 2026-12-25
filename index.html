@@ -62,7 +62,7 @@
   </script>
   <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=mini-4">
+  <link rel="stylesheet" href="styles.css?v=cas-1">
 </head>
 
 <body>
@@ -193,6 +193,7 @@
             <p data-i18n="projects.pCercle">Une tontine sans trésorier : un contrat intelligent garde les fonds, applique les règles et couvre les défauts de paiement. Prototype de hackathon sur le réseau de test Stellar, non audité.</p>
             <p class="project-role" data-i18n="projects.roleCercle">Contrat Soroban et interface web installable</p>
             <div class="proj-tags"><span>Rust</span><span>Soroban</span><span>React</span><span>TypeScript</span><span>Vite</span></div>
+            <a class="btn solid case-link" href="cercle.html" data-i18n="projects.case">Lire l’étude de cas</a>
             <div class="proj-links"><a class="project-link" href="https://eljah-ops.github.io/stellar-tontine/" target="_blank" rel="noopener" data-i18n="projects.site">Voir le site ↗</a><a class="project-link" href="https://github.com/eljah-ops/stellar-tontine" target="_blank" rel="noopener" data-i18n="projects.code">Voir le code ↗</a></div>
           </div>
         </article>
@@ -284,18 +285,8 @@
             <div class="proj-links"><a class="project-link" href="https://eljah-ops.github.io/calculator/" target="_blank" rel="noopener" data-i18n="projects.site">Voir le site ↗</a></div>
           </div>
         </article>
-        <article id="project-momentum" class="proj-card row" data-category="web">
-          <div class="tile" aria-hidden="true"><svg viewBox="0 0 120 80"><path d="M12 66 40 40l18 14 48-42M86 12h20v20"/></svg></div>
-          <div class="proj-body">
-            <span class="proj-badge wip" data-i18n="momentum.badge">En développement</span>
-            <h3>Momentum</h3>
-            <p data-i18n="projects.pMomentum">Un projet en cours de développement, que je construis et améliore progressivement.</p>
-            <p class="project-role" data-i18n="projects.roleMomentum">Conception et développement</p>
-            <div class="proj-tags"><span>Développement web</span></div>
-            <span class="proj-soon" data-i18n="momentum.soon">Présentation détaillée à venir</span>
-          </div>
-        </article>
         </div>
+        <button id="project-more" class="btn" type="button" aria-expanded="false" hidden></button>
       </div>
     </section>
 
@@ -384,8 +375,8 @@
       <div class="wrap">
         <h2 id="notes-title" data-i18n="section.notes">Notes reçues</h2>
         <div class="notes-grid">
-          <figure><blockquote data-i18n="notes.text1">« C'est un étudiant qui a un grand potentiel et qui est très motivé pour apprendre et pour réaliser des projets de qualité. Il est capable de travailler en équipe et de s'adapter à différentes situations. »</blockquote><figcaption><b>Mouhamed Diallo</b><span data-i18n="notes.role1">Formateur — GoMyCode</span></figcaption></figure>
-          <figure><blockquote data-i18n="notes.text2">« C'est un étudiant qui a un grand potentiel et qui est très motivé pour apprendre et pour réaliser des projets de qualité. »</blockquote><figcaption><b>Cherif Diouf</b><span data-i18n="notes.role2">Mentor &amp; chef de projet — ESTM / Teranga-Dev</span></figcaption></figure>
+          <figure><blockquote data-i18n="notes.text1">« C'est un étudiant qui a un grand potentiel et qui est très motivé pour apprendre et pour réaliser des projets de qualité. Il est capable de travailler en équipe et de s'adapter à différentes situations. »</blockquote><figcaption><b>Mouhamed Diallo</b><span data-i18n="notes.role1">Formateur — GoMyCode</span></figcaption></figure>
+          <figure><blockquote data-i18n="notes.text2">« C'est un étudiant qui a un grand potentiel et qui est très motivé pour apprendre et pour réaliser des projets de qualité. »</blockquote><figcaption><b>Cherif Diouf</b><span data-i18n="notes.role2">Mentor &amp; chef de projet — ESTM / Teranga-Dev</span></figcaption></figure>
         </div>
       </div>
     </section>
@@ -407,12 +398,12 @@
       <div class="wrap">
         <h2 id="offscreen-title" data-i18n="life.title">La vie hors du terminal</h2>
       </div>
-      <div class="life-row">
-        <figure class="life-card anime"><img src="assets/interests/anime.webp" alt="" width="2100" height="1756" loading="lazy" decoding="async"><figcaption><h3 data-i18n="life.anime.title">Animés</h3><p data-i18n="life.anime.text">J’aime regarder des animés, notamment Naruto.</p></figcaption></figure>
-        <figure class="life-card football"><img src="assets/interests/football.webp" alt="" width="1500" height="996" loading="lazy" decoding="async"><figcaption><h3 data-i18n="life.football.title">Football</h3><p data-i18n="life.football.text">Le foot fait partie des sports que j’aime.</p></figcaption></figure>
-        <figure class="life-card basketball"><img src="assets/interests/basketball.webp" alt="" width="1500" height="2250" loading="lazy" decoding="async"><figcaption><h3 data-i18n="life.basketball.title">Basket</h3><p data-i18n="life.basketball.text">Le basket a aussi sa place parmi mes centres d’intérêt.</p></figcaption></figure>
-        <figure class="life-card gaming"><img src="assets/interests/gaming.webp" alt="" width="1500" height="1001" loading="lazy" decoding="async"><figcaption><h3 data-i18n="life.gaming.title">Gaming</h3><p data-i18n="life.gaming.text">J’aime aussi passer du temps à jouer aux jeux vidéo.</p></figcaption></figure>
-      </div>
+      <ul class="wrap life-row">
+        <li><span class="life-art" aria-hidden="true"><svg viewBox="0 0 72 72"><path class="ray" d="M36 36 4-6M36 36 24-8M36 36 48-8M36 36 68-6M36 36 82 14M36 36 84 36M36 36 82 58M36 36 66 80M36 36 46 82M36 36 26 82M36 36 6 80M36 36-10 58M36 36-12 36M36 36-10 14"/><path class="burst" d="m36 13 6 11 12-4-4 12 11 5-11 6 4 12-12-4-6 10-6-10-12 4 4-12-11-6 11-5-4-12 12 4Z"/><path class="play" d="m32 29 13 8-13 8Z"/></svg></span><div><h3 data-i18n="life.anime.title">Animés</h3><p data-i18n="life.anime.text">J’aime regarder des animés, notamment Naruto.</p></div></li>
+        <li><img src="assets/interests/football-144.webp" alt="" width="144" height="144" loading="lazy" decoding="async"><div><h3 data-i18n="life.football.title">Football</h3><p data-i18n="life.football.text">Le foot fait partie des sports que j’aime.</p></div></li>
+        <li><img src="assets/interests/basketball-144.webp" alt="" width="144" height="144" loading="lazy" decoding="async"><div><h3 data-i18n="life.basketball.title">Basket</h3><p data-i18n="life.basketball.text">Le basket a aussi sa place parmi mes centres d’intérêt.</p></div></li>
+        <li><img src="assets/interests/gaming-144.webp" alt="" width="144" height="144" loading="lazy" decoding="async"><div><h3 data-i18n="life.gaming.title">Gaming</h3><p data-i18n="life.gaming.text">J’aime aussi passer du temps à jouer aux jeux vidéo.</p></div></li>
+      </ul>
     </section>
 
     <section id="contact" class="hero-tone" aria-labelledby="contact-title">
@@ -483,9 +474,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=mini-4" defer></script>
-  <script src="motion.js?v=mini-4" defer></script>
-  <script src="chatbot.js?v=mini-4" defer></script>
+  <script src="site.js?v=cas-1" defer></script>
+  <script src="motion.js?v=cas-1" defer></script>
+  <script src="chatbot.js?v=cas-1" defer></script>
 </body>
 
 </html>

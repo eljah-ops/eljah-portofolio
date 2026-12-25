@@ -57,3 +57,10 @@
 - Preuves : index.html, studio.css. L'assistant reste un guide local ; aucune connexion à un modèle n'est revendiquée. Momentum ne présente pas de fausse capture ou de démonstration publique.
 - Blocage : lanceur Agent Live absent au chemin fourni. Suivi local utilisé.
 - Cherif : vérification syntaxique et tests du moteur de conversation ; validation visuelle et traductions des nouveaux textes restant à compléter.
+
+## 25 décembre 2026 — Étude de cas et page allégée (branche `claude/etude-de-cas`)
+
+- `cercle.html` (FR/EN) : problème, rôles, cycle réel pas à pas, choix, trois difficultés, résultat, limites. Faits tirés du dépôt `stellar-tontine` (`PROGRESS.md`, `docs/QA-*.md`, `docs/USDC-CYCLE.md`, `docs/AUDIT-INTERNE.md`). Le rôle d'Elijah est « Superviseur », avec Mohamed Bakhoum ; le code est attribué aux agents.
+- Accueil : six projets visibles, quatre repliés derrière un bouton. Un filtre, un logo, l'assistant ou un lien direct les rouvre ; sans JavaScript, tout reste visible. Momentum retiré : ni image, ni lien.
+- Loisirs : bande de quatre vignettes. L'image de Naruto, sans licence libre, est remplacée par un dessin original.
+- Avis : textes inchangés, mise en page resserrée. De nouveaux textes sont à demander aux auteurs.
