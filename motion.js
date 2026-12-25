@@ -305,7 +305,7 @@
   const LINES = {
     orchestration: ['Faites défiler : la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],
     projets: ['Un projet vous intrigue ? Je peux vous en dire plus.', 'Curious about a project? I can tell you more.'],
-    'savoir-faire': ['Touchez une technologie soulignée pour voir où elle sert.', 'Tap an underlined technology to see where it is used.'],
+    'savoir-faire': ['Touchez un logo pour voir les projets où il sert.', 'Tap a logo to see the projects that use it.'],
     contact: ['Elijah répond par email ou par téléphone.', 'You can reach Elijah by email or phone.']
   };
   const told = new Set();

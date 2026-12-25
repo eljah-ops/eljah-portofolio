@@ -177,7 +177,7 @@
     "skills.g3": "Systems, networks and security",
     "skills.g4": "AI and design",
     "skills.learning": "Eagerness to learn",
-    "skills.lede": "Underlined technologies lead to the projects that use them.",
+    "skills.lede": "The number under a logo is how many of my projects use it. Tap it to see them.",
     "skills.soft": "Soft skills",
     "skills.teamwork": "Teamwork",
     "skills.title": "What I bring"
@@ -197,7 +197,7 @@
   const isDark = () => root.dataset.theme === 'dark';
   const refreshTheme = () => {
     $('meta[name="theme-color"]').content = isDark() ? '#06323a' : '#0a434c';
-    themeToggle.textContent = isDark() ? tr('Jour', 'Light') : tr('Nuit', 'Dark');
+    $('span', themeToggle).textContent = isDark() ? tr('Jour', 'Light') : tr('Nuit', 'Dark');
     themeToggle.setAttribute('aria-label', isDark() ? tr('Jour : activer le thème clair', 'Light: use light theme') : tr('Nuit : activer le thème sombre', 'Dark: use dark theme'));
   };
   themeToggle.addEventListener('click', () => {
@@ -252,10 +252,27 @@
     menuToggle.focus();
   });
   document.addEventListener('pointerdown', event => { if (!event.target.closest('.topbar')) setMenu(false); });
+  // Repère glissant : il suit la section lue, ou le lien survolé
+  const ink = $('.nav-ink', menu);
+  const moveInk = link => {
+    const target = link || $('[aria-current]', menu);
+    ink.classList.toggle('on', Boolean(target));
+    if (!target) return;
+    ink.style.width = `${target.offsetWidth}px`;
+    ink.style.transform = `translateX(${target.offsetLeft}px)`;
+  };
+  $$('.nav-link').forEach(link => {
+    link.addEventListener('pointerenter', () => moveInk(link));
+    link.addEventListener('focus', () => moveInk(link));
+    link.addEventListener('blur', () => moveInk());
+  });
+  menu.addEventListener('pointerleave', () => moveInk());
+  new ResizeObserver(() => moveInk()).observe(menu);
   const spy = new IntersectionObserver(entries => entries.forEach(entry => {
     const link = $(`.nav-link[data-target="${entry.target.id}"]`);
     if (entry.isIntersecting) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
+    moveInk();
   }), { rootMargin: '-45% 0px -54% 0px' });
   $$('.nav-link').forEach(link => spy.observe(document.getElementById(link.dataset.target)));
 
@@ -447,7 +464,13 @@
   document.addEventListener('portfolio-language', () => {
     renderFilter();
     cards.forEach(card => $('.proj-preview', card)?.setAttribute('aria-label', `${tr('Agrandir', 'Enlarge')} ${$('h3', card).textContent}`));
-    $$('[data-project-tech]').forEach(link => link.setAttribute('aria-label', `${link.textContent} : ${tr('voir les projets', 'view projects')}`));
+    $$('[data-project-tech]').forEach(link => {
+      const used = cards.filter(card => $$('.proj-tags span', card).some(tag => canonical(tag.textContent) === link.dataset.projectTech)).length;
+      const count = `${used} ${tr('projet', 'project')}${used > 1 ? 's' : ''}`;
+      link.dataset.count = count;
+      link.setAttribute('aria-label', `${link.textContent} ${count} : ${tr('voir les projets', 'view projects')}`);
+    });
+    moveInk();
   });
   setLanguage(read('portfolio-language') === 'en' ? 'en' : 'fr');
 })();
