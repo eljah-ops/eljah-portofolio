@@ -93,8 +93,6 @@
     "life.gaming.text": "I also enjoy spending time playing video games.",
     "life.gaming.title": "Gaming",
     "life.title": "Life outside the terminal",
-    "momentum.badge": "In development",
-    "momentum.soon": "Detailed presentation coming soon",
     "nav.contact": "Contact",
     "nav.cv": "View resume",
     "nav.menu": "Menu",
@@ -123,6 +121,7 @@
     "profile.title": "I like understanding a system end to end.",
     "projects.adminSite": "Visit website · admin access ↗",
     "projects.badgeBuilding": "In progress",
+    "projects.case": "Read the case study",
     "projects.code": "View the code ↗",
     "projects.demo": "See the demo",
     "projects.empty": "No featured project matches this filter.",
@@ -138,7 +137,6 @@
     "projects.pCercle": "A savings circle without a treasurer: a smart contract holds the funds, applies the rules and covers missed payments. Hackathon prototype on the Stellar test network, not audited.",
     "projects.pEcole": "The school’s public website: teaching, cycles, fees, gallery, enrolment and directions.",
     "projects.pFace": "Webcam face recognition that runs entirely locally: enrolment, training, then confirmation over several frames. A prototype, not an access control.",
-    "projects.pMomentum": "An ongoing project that I am building and improving iteratively.",
     "projects.pMoyenne": "Average out of 20 with coefficients, online or offline. The maths runs on integers to avoid rounding errors.",
     "projects.private": "In use, private repository",
     "projects.prototype": "Prototype",
@@ -151,7 +149,6 @@
     "projects.roleCercle": "Soroban contract and installable web interface",
     "projects.roleEcole": "Web development · automated deployment",
     "projects.roleFace": "Computer vision · test bench",
-    "projects.roleMomentum": "Design and development",
     "projects.roleMoyenne": "Web development · tested function",
     "projects.site": "Visit website ↗",
     "projects.t1": "MediRDV",
@@ -280,7 +277,8 @@
   const cards = $$('.proj-card');
   const grid = $('.proj-grid');
   const canonical = value => value.trim().toLowerCase().replace(/^html5$/, 'html').replace(/^css3$/, 'css');
-  let category = 'all', tech = null;
+  const more = $('#project-more');
+  let category = 'all', tech = null, expanded = false;
   const renderFilter = () => {
     cards.forEach(card => {
       const inCategory = category === 'all' || card.dataset.category.split(' ').includes(category);
@@ -288,6 +286,12 @@
     });
     const filtered = category !== 'all' || Boolean(tech);
     const total = cards.filter(card => !card.hidden).length;
+    // Sans filtre, les projets secondaires restent repliés
+    const extra = cards.filter(card => card.classList.contains('row'));
+    if (!filtered && !expanded) extra.forEach(card => { card.hidden = true; });
+    more.hidden = filtered;
+    more.setAttribute('aria-expanded', String(expanded));
+    more.textContent = expanded ? tr('Voir moins de projets', 'Show fewer projects') : tr(`Voir les ${extra.length} autres projets`, `Show the ${extra.length} other projects`);
     grid.classList.toggle('filtered', filtered);
     $$('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(!tech && button.dataset.filter === category)));
     $('#project-count').textContent = `${total} ${tr('projet', 'project')}${total > 1 ? 's' : ''}${tech ? ` · ${tech.textContent}` : ''}`;
@@ -297,7 +301,15 @@
   const setFilter = (nextCategory, nextTech = null) => { category = nextCategory; tech = nextTech; renderFilter(); };
   $$('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
   $('#project-reset').addEventListener('click', () => { setFilter('all'); $('[data-filter="all"]').focus({ preventScroll: true }); });
-  document.addEventListener('portfolio-show-project', () => setFilter('all'));
+  more.addEventListener('click', () => {
+    expanded = !expanded;
+    renderFilter();
+    if (!expanded) return;
+    const first = cards.find(card => card.classList.contains('row'));
+    first.tabIndex = -1;
+    first.focus({ preventScroll: true });
+  });
+  document.addEventListener('portfolio-show-project', () => { expanded = true; setFilter('all'); });
   const goTo = id => {
     const section = document.getElementById(id);
     const heading = $('h1, h2', section);
@@ -350,6 +362,7 @@
   };
   const openProject = (card, source) => {
     if (!$('.proj-preview', card)) { // projet sans capture : on montre sa fiche
+      expanded = true;
       setFilter('all');
       card.tabIndex = -1;
       card.focus({ preventScroll: true });
@@ -472,5 +485,6 @@
     });
     moveInk();
   });
+  if (cards.some(card => card.classList.contains('row') && `#${card.id}` === location.hash)) expanded = true;
   setLanguage(read('portfolio-language') === 'en' ? 'en' : 'fr');
 })();
