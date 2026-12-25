@@ -446,7 +446,7 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
 @keyframes rise{from{transform:translateY(36px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px) and (max-height:660px){
-  .flow-top h3{font-size:16px}
+  .flow-top h3{font-size:15px}.node{line-height:1.2}
   .node{padding:5px 9px}.node-icon{width:26px;height:26px;border-radius:7px}.node-icon svg{width:16px}
   .node-out{margin-top:3px;padding-top:2px}
 }
