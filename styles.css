@@ -1,18 +1,18 @@
 /* Portfolio d'Elijah Ismael Diallo — « Du code jusqu'au câble ».
    Bleu canard et corail ; les quatre paires T568B organisent les compétences. */
-@font-face{font-family:Archivo;src:url(assets/fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Bricolage;src:url(assets/fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
 :root{color-scheme:light;--accent:#ff7f61;--on-accent:#06282e;--edge:#06282e;--panel:#052a31;--bg:#fff;--tint:#e9f3f1;--ink:#06282e;--dim:#45616a;--line:#c5d8d7;--field:#e3f0ed;--on-field:#06282e;--dim-field:#3f5c63;--card:#fff;--wire:#d9482a;--wire-off:#8fb0b0;--ok:#0c7a49;--hero:#0a434c;--on-hero:#fff;--solid:#0a434c;--on-solid:#fff;--link:#0b626e;--jacket:#ff7f61;--foot:#052a31;--gut:max(20px,5vw)}
 :root[data-theme=dark]{color-scheme:dark;--bg:#04191d;--tint:#08262c;--ink:#eef8f7;--dim:#a8c4c6;--line:#274b51;--field:#08262c;--on-field:#eef8f7;--dim-field:#a8c4c6;--card:#0d363e;--wire:#ff7f61;--wire-off:#3f6a70;--ok:#5fd6a0;--hero:#06323a;--solid:#ff7f61;--on-solid:#06282e;--link:#ff9c84;--foot:#031216}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Bricolage,system-ui,sans-serif;overflow-x:clip}
 body.dialog-open{overflow:hidden}
 img{display:block;max-width:100%;height:auto}
 h1,h2,h3,p,dl,dd,ul,ol,figure,blockquote{margin:0;padding:0}
 ul,ol{list-style:none}
-h2{font-size:clamp(32px,4.6vw,58px);line-height:1.04;font-weight:780;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance}
-h3{font-size:23px;line-height:1.2;font-weight:720;font-stretch:106%}
+h2{font-size:clamp(35px,5vw,66px);line-height:1;font-weight:720;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:24px;line-height:1.2;font-weight:720;}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.08em}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:3px}
@@ -30,7 +30,8 @@ section{padding-block:clamp(64px,8vw,120px)}
 /* En-tête */
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px;padding-inline:max(var(--gut),calc(50vw - 660px + var(--gut)));background:var(--hero);color:var(--on-hero)}
 .topbar :focus-visible,.hero :focus-visible,.hero-tone :focus-visible{outline-color:currentColor}
-.brand{font-weight:780;font-stretch:112%;font-size:19px;text-decoration:none;padding-block:10px}
+.brand img{border-radius:10px;box-shadow:0 0 0 1.5px #ffffff40}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:780;font-size:19px;text-decoration:none;padding-block:10px}
 .side-nav{display:flex;align-items:center;gap:clamp(12px,1.8vw,26px);font-size:16px}
 .side-nav a{text-decoration:none;padding-block:10px}
 .side-nav a:hover,.side-nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px}
@@ -48,7 +49,7 @@ section{padding-block:clamp(64px,8vw,120px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
 .hero-text{padding-bottom:88px;align-self:center}
 .hero-name{display:block;font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:650;letter-spacing:0;margin-bottom:16px}
-h1{margin:0;font-size:clamp(46px,5.5vw,86px);line-height:.94;font-weight:820;font-stretch:118%;letter-spacing:-.035em}
+h1{margin:0;font-size:clamp(50px,6.5vw,104px);line-height:.93;font-weight:760;letter-spacing:-.035em}
 .hero-line{display:block;text-wrap:balance}
 .hero-role{margin-top:24px;font-size:clamp(19px,1.7vw,23px);line-height:1.35;font-weight:650;max-width:32em}
 .hero-lede{margin-top:12px;max-width:36em}
@@ -226,20 +227,35 @@ kbd{font:inherit;font-size:14px;border:1px solid currentColor;border-radius:4px;
 /* Jack */
 .jack{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:flex-end;gap:10px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .jack>*{pointer-events:auto}
-.jack-body{width:72px;filter:drop-shadow(0 6px 10px #02161a55);transition:transform .25s}
-.jack-body:hover{transform:translateY(-6px) rotate(-4deg)}
-.jack-body:focus-visible{outline-color:var(--accent)}
-.jack svg{display:block;overflow:visible}
-.jack .shell{fill:#f2faf8;stroke:var(--edge);stroke-width:5}.jack .clip{fill:#c9e2de;stroke:var(--edge);stroke-width:5}
-.jack .pins{stroke:#e2a100;stroke-width:4.5}.jack .tail{fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round}
-.jack .eyes{fill:#fff;stroke:var(--edge);stroke-width:3;transform-origin:50px 56px;animation:blink 5s infinite}
-.jack .pupils{fill:var(--edge);transition:transform .12s}.jack .mouth{fill:none;stroke:var(--edge);stroke-width:4;stroke-linecap:round}
-.jack-body:hover .mouth{fill:var(--accent)}
-.jack.hop svg{animation:hop .5s}
-@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
-@keyframes hop{40%{transform:translateY(-12px) rotate(5deg)}}
-.jack-says{position:relative;display:flex;align-items:flex-start;gap:4px;max-width:270px;margin-bottom:44px;padding:12px 4px 12px 16px;background:#fff;color:var(--edge);border:3px solid var(--edge);border-radius:14px 14px 2px 14px;font-size:16px;line-height:1.35;animation:step .25s both}
-.jack-hush{flex:none;width:36px;height:36px;margin:-8px 0;font-size:22px;line-height:1}
+.jack-body{width:88px;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.jack-body:hover{transform:translateY(-5px) scale(1.06)}
+.jack-body:active{transform:scale(.94)}
+.jack-body:focus-visible{outline-color:var(--accent);border-radius:28px}
+.jack-body .jack-art{filter:drop-shadow(0 8px 12px #02161a4d)}
+.jack-art{display:block;width:100%;overflow:visible}
+.jack-art .shell{fill:#ff8a6d}.jack-art .shade{fill:#e2603f}.jack-art .clip{fill:#e2603f}
+.jack-art .pins{fill:none;stroke:#ffe2a6;stroke-width:4.5;stroke-linecap:round}
+.jack-art .tail{fill:none;stroke:#e2603f;stroke-width:9;stroke-linecap:round}
+.jack-art .rim{fill:none;stroke:#06282e;stroke-width:3.5}
+.jack-art .face{fill:#06282e}
+.jack-art .eyes{fill:#9df5e3;transform-origin:60px 59px;animation:blink 5.5s infinite}
+.jack-art .eyes rect{transition:height .2s,y .2s}
+.jack-art .mouth{fill:none;stroke:#9df5e3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transition:fill .2s}
+.jack-body:hover .mouth,.jack-art.happy .mouth{fill:#9df5e3}
+.jack-body:hover .eyes rect{height:11px;y:54px}
+.jack-body .head{animation:float 4.5s ease-in-out infinite}
+.jack-body .tail{transform-origin:60px 104px;animation:swing 4.5s ease-in-out infinite}
+.jack.hop .jack-art{animation:hop .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+@keyframes float{50%{transform:translateY(-4px)}}
+@keyframes swing{50%{transform:rotate(-9deg)}}
+@keyframes hop{35%{transform:translateY(-14px) rotate(5deg)}65%{transform:translateY(0) scale(1.05,.95)}}
+.jack-says{display:flex;align-items:flex-start;max-width:290px;margin-bottom:58px;background:#fff;color:#06282e;border-radius:22px 22px 6px 22px;box-shadow:0 14px 36px #02161a47,0 0 0 1px #06282e14;transform-origin:100% 100%;animation:pop .45s cubic-bezier(.3,1.45,.5,1) both}
+.jack-talk{padding:14px 0 15px 18px;text-align:left;font-size:17px;line-height:1.35;font-weight:520}
+.jack-talk:hover{text-decoration:underline;text-underline-offset:.2em}
+.jack-hush{flex:none;display:grid;place-items:center;width:44px;height:44px;color:#45616a}
+.jack-hush svg{width:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.7)}}
 .still *,.still *::before{animation:none!important}
 
 /* Dialogues */
@@ -265,26 +281,55 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
 .quick-nav-hint{padding-block:14px 20px}
 
 /* Guide */
-#portfolio-chat{width:min(560px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px));max-width:none;max-height:none;margin:auto 20px 12px auto}
-#portfolio-chat[open]{display:flex;flex-direction:column}
-#portfolio-chat .dialog-bar{background:var(--hero);color:var(--on-hero)}
-#portfolio-chat .dialog-bar span{display:flex;gap:18px}
-.chat-scroll{flex:1;overflow-y:auto;padding:26px 22px;outline:0}
-.chat-welcome h2{font-size:32px}.chat-welcome p{margin-top:12px;color:var(--dim)}
-.chat-welcome h3{font-size:18px;margin:26px 0 10px}
+#portfolio-chat{width:min(440px,calc(100vw - 24px));height:min(720px,calc(100dvh - 32px));max-width:none;max-height:none;margin:auto 20px 16px auto;border-radius:28px;overflow:hidden;transform-origin:92% 100%}
+#portfolio-chat[open]{display:flex;flex-direction:column;animation:chat-in .42s cubic-bezier(.2,1.1,.35,1) both}
+#portfolio-chat::backdrop{background:#02161a66;animation:fade .3s both}
+@keyframes chat-in{from{opacity:0;transform:translateY(28px) scale(.86)}}
+@keyframes fade{from{opacity:0}}
+.chat-head{display:flex;align-items:center;gap:13px;padding:14px 12px 14px 18px;background:#0a434c;color:#fff}
+.chat-head .jack-art{width:46px;flex:none;margin-bottom:-8px}
+.chat-head div{flex:1;line-height:1.25}
+.chat-head strong{display:block;font-size:21px;font-weight:720}
+.chat-head small{font-size:14.5px;color:#c3dcdc}
+.chat-head button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background .2s}
+.chat-head button:hover{background:#ffffff24}
+.chat-head button:focus-visible{outline-color:#fff}
+.chat-head button svg,.chat-send svg{width:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chat-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:24px 18px;outline:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.chat-welcome h2{font-size:34px}.chat-welcome>p{margin-top:10px;color:var(--dim)}
+.chat-main{display:grid;gap:9px;margin-top:22px}
+.chat-main button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 18px;border-radius:18px;background:var(--tint);font-size:18px;font-weight:620;text-align:left;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .2s}
+.chat-main button::after{content:"→";color:var(--link);transition:transform .25s}
+.chat-main button:hover{background:var(--line)}.chat-main button:hover::after{transform:translateX(5px)}
+.chat-main button:active{transform:scale(.97)}
+.chat-more{margin-top:14px}
+.chat-more summary{display:flex;align-items:center;min-height:48px;font-weight:620;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.chat-more h3{font-size:17px;margin:14px 0 10px}
 .chat-topics,.chat-followups,.chat-sources{display:flex;flex-wrap:wrap;gap:8px}
-.chat-topics button,.chat-followups button,.chat-sources a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;font-size:16px;text-align:left;text-decoration:none}
-.chat-topics button:hover,.chat-followups button:hover,.chat-sources a:hover{border-color:var(--link)}
-.chat-message{margin-bottom:26px}
-.chat-message.user{margin-left:15%;padding:12px 16px;background:var(--tint);border-radius:10px}
-.chat-message-label{font-size:15px;color:var(--dim)}
-.chat-message h3{margin:8px 0}.chat-message.assistant p{margin-bottom:10px}
-.chat-copy{min-height:44px;font-size:15px;color:var(--dim);text-decoration:underline}
-.chat-compose{padding:12px 22px 14px;border-top:1px solid var(--line)}
-.chat-followups:not(:empty){margin-bottom:12px}
-.chat-compose form{display:flex;gap:10px;align-items:flex-end}
-.chat-compose textarea{flex:1;resize:none;min-height:50px}
-.chat-compose p{margin-top:8px;font-size:14px;line-height:1.4;color:var(--dim)}
+.chat-topics button,.chat-followups button,.chat-sources a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:22px;font-size:16px;line-height:1.25;text-align:left;text-decoration:none;transition:border-color .2s,background .2s}
+.chat-topics button:hover,.chat-followups button:hover,.chat-sources a:hover{border-color:var(--link);background:var(--tint)}
+.chat-message{width:fit-content;max-width:100%;margin-bottom:18px;scroll-margin-top:12px}
+.chat-message.user{max-width:84%;margin-left:auto;padding:11px 17px;background:#0a434c;color:#fff;border-radius:22px 22px 6px 22px}
+.chat-message.assistant{padding:15px 17px 7px;background:var(--tint);border-radius:22px 22px 22px 6px}
+.chat-message.new{animation:message .4s cubic-bezier(.2,.9,.3,1) both}
+@keyframes message{from{opacity:0;transform:translateY(16px)}}
+.chat-message h3{margin:0 0 7px;font-size:20px}.chat-message p+h3,.chat-sources+h3{margin-top:18px}
+.chat-message.assistant p{margin-bottom:10px;line-height:1.5}
+.chat-message .chat-sources a{background:var(--bg);font-weight:600}
+.chat-message.typing{display:flex;gap:6px;padding:18px 20px}
+.typing i{width:9px;height:9px;border-radius:50%;background:var(--link);animation:dot 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.14s}.typing i:nth-child(3){animation-delay:.28s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+.chat-copy{min-height:44px;font-size:15px;color:var(--dim);text-decoration:underline;text-underline-offset:.2em}
+.chat-compose{padding:12px 14px 13px;border-top:1px solid var(--line)}
+.chat-followups:not(:empty){margin-bottom:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chat-followups button{flex:none}
+.chat-compose form{display:flex;gap:6px;align-items:flex-end;padding:5px;border:2px solid var(--line);border-radius:29px;transition:border-color .2s}
+.chat-compose form:focus-within{border-color:var(--link)}
+.chat-compose textarea{flex:1;resize:none;min-height:44px;padding:9px 6px 9px 15px;border:0;outline:0;background:none;line-height:1.5}
+.chat-send{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#06282e;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.chat-send:hover:enabled{transform:scale(1.08)}.chat-send:disabled{background:var(--tint);color:var(--dim);cursor:default}
+.chat-compose p{margin-top:8px;text-align:center;font-size:14px;line-height:1.35;color:var(--dim)}
 
 @media(max-width:1020px){
   .js .menu-toggle{display:block;min-height:44px;padding-inline:4px;font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.25em}
@@ -316,7 +361,8 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   .scrub .flow-steps li{font-size:16px}
   .role-row{grid-template-columns:minmax(0,1fr)}
   .hero-text{padding-bottom:22px}
-  .jack-body{width:60px}.jack.duck{transform:translateY(46px)}.jack-says{max-width:min(250px,66vw);margin-bottom:26px}
+  .hero-actions{gap:10px}.hero-actions .btn{padding-inline:17px}
+  .jack-body{width:70px}.jack.duck{transform:translateY(54px)}.jack-says{max-width:min(262px,68vw);margin-bottom:40px}
   .hero{padding-bottom:44px}.motion-toggle{right:auto;left:var(--gut);bottom:2px}
   section{padding-block:60px}
   .hero{padding-block:8px 0}
@@ -345,11 +391,8 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   .pair{gap:6px;padding:36px 0 26px}
   .life-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .life-card img{height:52vw}
-  #portfolio-chat{margin:auto auto 12px}
-  #portfolio-chat .dialog-bar{padding-inline:16px;gap:10px}#portfolio-chat .dialog-bar strong{font-size:18px}
-  #portfolio-chat .dialog-bar span{flex:none;gap:12px;font-size:15px}
-  .chat-compose{padding-inline:16px}.chat-compose .btn{padding-inline:14px}
-  .chat-followups{flex-wrap:nowrap;overflow-x:auto}.chat-followups button{flex:none}
+  #portfolio-chat{width:100vw;height:min(760px,90dvh);margin:auto 0 0;border-radius:28px 28px 0 0;transform-origin:50% 100%}
+  .chat-compose{padding-bottom:max(13px,env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}

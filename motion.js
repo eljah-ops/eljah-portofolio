@@ -169,7 +169,7 @@
     cherif: [[1, ['Découpe la mission…', 'Splitting the mission…'], ['2 tâches confiées', '2 tasks assigned']]],
     sofia: [[2, ['Dessine la page…', 'Designing the page…'], ['Maquette prête', 'Mockup ready']]],
     ibrahima: [[2, ['Code sur sa branche…', 'Coding on a branch…'], ['Page livrée', 'Page delivered']], [4, ['Corrige le menu…', 'Fixing the menu…'], ['Correctif livré', 'Fix delivered']]],
-    qa: [[3, ['Teste mobile et bureau…', 'Testing mobile and desktop…'], ['Menu à corriger', 'Menu needs fixing'], 'fix'], [5, ['Reteste…', 'Testing again…'], ['Validé', 'Approved']]],
+    qa: [[3, ['Teste la page…', 'Testing the page…'], ['Menu à corriger', 'Menu needs fixing'], 'fix'], [5, ['Reteste…', 'Testing again…'], ['Validé', 'Approved']]],
     pr: [[6, ['Ouverture…', 'Opening…'], ['Prête à relire', 'Ready for review']]],
     moi: [[7, ['Relit le travail…', 'Reviewing the work…'], ['Décision prise', 'Decision made']]]
   };
@@ -260,25 +260,33 @@
   /* ---------- Jack, le compagnon ---------- */
   const jack = $('.jack');
   const bubble = $('.jack-says');
-  const pupils = $('.pupils', jack);
+  const look = $('.look', jack);
+  const gaze = { x: 0, y: 0, tx: 0, ty: 0, frame: 0 };
   let bubbleTimer, quiet = stored('jack') === 'quiet';
   const hush = () => { bubble.hidden = true; clearTimeout(bubbleTimer); };
   function say(text) {
     if (quiet || $('dialog[open]')) return;
-    $('span', bubble).textContent = text;
+    $('.jack-talk', bubble).textContent = text;
     bubble.hidden = false;
     jack.classList.remove('hop'); void jack.offsetWidth; jack.classList.add('hop');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(hush, 6500);
   }
   $('.jack-hush', jack).addEventListener('click', () => { quiet = true; store('jack', 'quiet'); hush(); $('.jack-body').focus(); });
-  $('.jack-body').addEventListener('click', hush);
+  $$('[data-open-guide]', jack).forEach(button => button.addEventListener('click', hush));
+  // Le regard glisse vers le curseur au lieu de sauter
+  const follow = () => {
+    gaze.x += (gaze.tx - gaze.x) * .14; gaze.y += (gaze.ty - gaze.y) * .14;
+    look.setAttribute('transform', `translate(${gaze.x.toFixed(2)} ${gaze.y.toFixed(2)})`);
+    gaze.frame = Math.abs(gaze.tx - gaze.x) + Math.abs(gaze.ty - gaze.y) > .05 ? requestAnimationFrame(follow) : 0;
+  };
   addEventListener('pointermove', event => {
     if (paused) return;
     const rect = jack.getBoundingClientRect();
     const dx = event.clientX - rect.right + 38, dy = event.clientY - rect.bottom + 48, d = Math.hypot(dx, dy) || 1;
-    const reach = Math.min(1, d / 120) * 5;
-    pupils.style.transform = `translate(${dx / d * reach}px,${dy / d * reach}px)`;
+    const reach = Math.min(1, d / 160);
+    gaze.tx = dx / d * reach * 9; gaze.ty = dy / d * reach * 5;
+    if (!gaze.frame) gaze.frame = requestAnimationFrame(follow);
   }, { passive: true });
   const LINES = {
     orchestration: ['Faites défiler : la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],

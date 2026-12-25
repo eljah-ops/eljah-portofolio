@@ -114,9 +114,9 @@
   const make=(tag,className,value)=>{const el=document.createElement(tag);if(className)el.className=className;if(value!==undefined)el.textContent=value;if(tag==='button')el.type='button';return el;};
   const dialog=make('dialog');dialog.id='portfolio-chat';dialog.setAttribute('aria-labelledby','chat-title');document.body.append(dialog);
   let history=[],previous=null,opener=null;
-  function open(){opener=document.activeElement;if(!dialog.open)dialog.showModal();document.body.classList.add('dialog-open');if(innerWidth>700)$('#chat-input',dialog).focus();}
+  function open(){opener=document.activeElement;if(!dialog.open)dialog.showModal();document.body.classList.add('dialog-open');if(innerWidth>700)$('#chat-input',dialog).focus();else $('.chat-scroll',dialog).focus({preventScroll:true});}
   all('[data-open-guide]').forEach(button=>{button.hidden=false;button.setAttribute('aria-haspopup','dialog');button.addEventListener('click',open);});
-  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');opener?.focus({preventScroll:true});opener=null;});
+  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');(opener?.offsetParent===null?$('.jack-body'):opener)?.focus({preventScroll:true});opener=null;});
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();});
   function navigate(event,href){if(!href.startsWith('#'))return;const target=document.getElementById(href.slice(1));if(!target)return;event.preventDefault();opener=null;dialog.close();if(target.classList.contains('proj-card'))document.dispatchEvent(new CustomEvent('portfolio-show-project',{detail:{id:target.id}}));let el=target;while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement;}target.classList.add('is-visible');target.closest('.reveal')?.classList.add('is-visible');target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});target.setAttribute('tabindex','-1');target.focus({preventScroll:true});historyReplace(href);}
   function historyReplace(href){try{root.history.replaceState(null,'',href);}catch{/* file preview still supports navigation */}}
@@ -124,7 +124,7 @@
   function topicButton(id){const button=make('button','',label(id));button.onclick=()=>ask(labelForQuestion(id),id);return button;}
   function renderReply(item){
     const reply=make('article','chat-message assistant');
-    reply.append(make('div','chat-message-label',tr('Jack','Jack')));
+    reply.append(make('span','sr-only','Jack'));
     const results=item.result.ids.length?item.result.ids.map(id=>knowledge(id,item.result.tech,item.result)):[{title:tr('Une précision nécessaire','More information needed'),paragraphs:[tr('Cette information n’est pas précisée dans le portfolio. Elijah pourra vous répondre directement. Vous pouvez aussi explorer les sujets proposés.','This information is not specified in the portfolio. Elijah can answer you directly, or you can explore the suggested topics.')],actions:[{href:$('#contact a[href^="mailto:"]')?.getAttribute('href')||'#contact',title:tr('Contacter Elijah','Contact Elijah')}]}];
     results.forEach(result=>{
       reply.append(make('h3','',result.title),...result.paragraphs.filter(Boolean).map(value=>make('p','',value)));
@@ -139,7 +139,7 @@
   function renderConversation(){
     const log=$('.chat-messages',dialog);log.replaceChildren();
     $('.chat-welcome',dialog).hidden=history.length>0;$('.chat-reset',dialog).hidden=!history.length;
-    history.forEach(item=>{const el=make('article','chat-message user');el.append(make('div','chat-message-label',tr('Vous','You')),make('p','',item.selected?labelForQuestion(item.selected):item.question));log.append(el,renderReply(item));});
+    history.forEach(item=>{const el=make('article','chat-message user');el.append(make('span','sr-only',tr('Vous','You')),make('p','',item.selected?labelForQuestion(item.selected):item.question));log.append(el,renderReply(item));});
     const ids=previous?.ids||[];
     const next=ids.includes('skills')?['projects','cv','contact']:ids.some(id=>id.startsWith('project-'))||ids.includes('projects')?['skills','cv','contact']:ids.includes('availability')?['cv','projects','contact']:['projects','skills','contact'];
     $('.chat-followups',dialog).replaceChildren(...(history.length?next.filter(id=>!ids.includes(id)).map(topicButton):[]));
@@ -149,14 +149,23 @@
     const result=selected?{ids:[selected],tech:[]}:route(q,previous,projectData());
     history.push({question:q,selected,result});previous=result.ids.length&&result.ids[0]!=='greeting'?result:null;
     const input=$('#chat-input',dialog);input.value='';input.oninput();renderConversation();
-    $('.chat-messages',dialog).lastElementChild?.previousElementSibling?.scrollIntoView({block:'start',behavior:'instant'});
+    const reply=$('.chat-messages',dialog).lastElementChild,mine=reply.previousElementSibling;
+    const calm=document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!calm){
+      // Court temps de réponse visible, puis la réponse glisse à sa place
+      const dots=make('div','chat-message assistant typing new');dots.setAttribute('aria-hidden','true');dots.append(make('i'),make('i'),make('i'));
+      mine.classList.add('new');reply.replaceWith(dots);
+      setTimeout(()=>{if(!dots.isConnected)return;reply.classList.add('new');dots.replaceWith(reply);mine.scrollIntoView({block:'start',behavior:'smooth'});},520);
+    }
+    mine.scrollIntoView({block:'start',behavior:calm?'instant':'smooth'});
     if(innerWidth>700)input.focus();else $('.chat-scroll',dialog).focus({preventScroll:true});
   }
   function render(){
-    dialog.innerHTML=`<header class="dialog-bar"><strong id="chat-title">${tr('Jack, votre guide','Jack, your guide')}</strong><span><button class="chat-reset" type="button" hidden>${tr('Recommencer','Start over')}</button><button class="chat-close" type="button">${tr('Fermer','Close')}</button></span></header>
-      <div class="chat-scroll" tabindex="-1"><div class="chat-welcome"><h2>${tr('Bonjour, moi c’est Jack','Hi, I’m Jack')}</h2><p>${tr('Je connais ce portfolio par cœur : projets, compétences, disponibilité. Par où souhaitez-vous commencer ?','I know this portfolio inside out: projects, skills, availability. Where would you like to start?')}</p><h3>${tr('Sujets','Topics')}</h3><div class="chat-topics"></div><h3>${tr('Projets','Projects')}</h3><div class="chat-topics chat-projects"></div></div><div class="chat-messages" role="log" aria-live="polite" aria-label="Conversation"></div></div>
-      <div class="chat-compose"><div class="chat-followups"></div><form><label class="sr-only" for="chat-input">${tr('Votre question sur Elijah','Your question about Elijah')}</label><textarea id="chat-input" rows="1" maxlength="1200" placeholder="${tr('Votre question…','Your question…')}"></textarea><button class="btn solid" type="submit" disabled>${tr('Envoyer','Send')}</button></form><p>${tr('Réponses prédéfinies, tirées du portfolio. Vos messages restent dans ce navigateur.','Predefined answers, taken from the portfolio. Your messages stay in this browser.')}</p></div>`;
-    $('.chat-topics',dialog).append(...['profile','skills','automation','availability','cv','contact','education','certificates','languages','services','location','timing','process','pricing','hobbies'].map(topicButton));
+    dialog.innerHTML=`<header class="chat-head">${$('.jack-body .jack-art')?.outerHTML||''}<div><strong id="chat-title">Jack</strong><small>${tr('Guide du portfolio','Portfolio guide')}</small></div><button class="chat-reset" type="button" hidden aria-label="${tr('Recommencer','Start over')}" title="${tr('Recommencer','Start over')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button><button class="chat-close" type="button" aria-label="${tr('Fermer','Close')}" title="${tr('Fermer','Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+      <div class="chat-scroll" tabindex="-1"><div class="chat-welcome"><h2>${tr('Bonjour, moi c’est Jack','Hi, I’m Jack')}</h2><p>${tr('Je connais ce portfolio par cœur. Par où commence-t-on ?','I know this portfolio inside out. Where shall we start?')}</p><div class="chat-main"></div><details class="chat-more"><summary>${tr('Tous les sujets et projets','All topics and projects')}</summary><h3>${tr('Sujets','Topics')}</h3><div class="chat-topics"></div><h3>${tr('Projets','Projects')}</h3><div class="chat-topics chat-projects"></div></details></div><div class="chat-messages" role="log" aria-live="polite" aria-label="Conversation"></div></div>
+      <div class="chat-compose"><div class="chat-followups"></div><form><label class="sr-only" for="chat-input">${tr('Votre question sur Elijah','Your question about Elijah')}</label><textarea id="chat-input" rows="1" maxlength="1200" placeholder="${tr('Votre question…','Your question…')}"></textarea><button class="chat-send" type="submit" disabled aria-label="${tr('Envoyer','Send')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></form><p>${tr('Réponses prédéfinies, tirées du portfolio.','Predefined answers, taken from the portfolio.')}</p></div>`;
+    $('.chat-main',dialog).append(...['profile','projects','automation','availability'].map(topicButton));
+    $('.chat-topics',dialog).append(...['skills','cv','contact','education','certificates','languages','services','location','timing','process','pricing','hobbies'].map(topicButton));
     $('.chat-projects',dialog).append(...projectData().map(p=>topicButton(p.id)));
     const input=$('#chat-input',dialog),form=$('form',dialog);
     input.oninput=()=>{$('[type=submit]',form).disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight+2,130)+'px';};
