@@ -88,3 +88,7 @@ test('project stack followup differs from broad skills subject change',()=>{
   assert.deepEqual(match('Quelles technologies maîtrise Elijah ?',previous).ids,['skills']);
   assert.deepEqual(match('What technologies does Elijah know?',previous).ids,['skills']);
 });
+test('TechLab responsibility is answered from the profile',()=>{
+  assert.deepEqual(match('C’est quoi ton rôle à TechLab ?').ids,['profile']);
+  assert.deepEqual(match('Tu fais du mentorat ?').ids,['profile']);
+});

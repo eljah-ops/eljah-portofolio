@@ -1,8 +1,0 @@
-/* Contact feedback uses the active portfolio palette. */
-.status-message { padding:12px 16px; border-radius:8px; margin-top:12px; font-size:14px; border:1px solid var(--hair); }
-.status-success { background:color-mix(in srgb,var(--lime) 8%,var(--bg)); color:var(--lime); }
-.status-error { background:color-mix(in srgb,var(--orange) 8%,var(--bg)); color:var(--orange); }
-.status-info { background:var(--bg-card); color:var(--ink-dim); }
-.form-submit:disabled { opacity:.55; cursor:not-allowed; }
-.form-error { display:block; color:var(--orange); font-size:12px; margin-top:4px; min-height:16px; }
-.form-input[aria-invalid="true"],.form-textarea[aria-invalid="true"] { border-color:var(--orange); }
