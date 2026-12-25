@@ -92,3 +92,19 @@ test('TechLab responsibility is answered from the profile',()=>{
   assert.deepEqual(match('C’est quoi ton rôle à TechLab ?').ids,['profile']);
   assert.deepEqual(match('Tu fais du mentorat ?').ids,['profile']);
 });
+test('the five FAQ questions lead to their own answer in French and English',()=>{
+  const faq={
+    services:['Quels types de projets peux-tu prendre en charge ?','What types of projects can you handle?'],
+    location:['Travailles-tu à distance ou uniquement à Dakar ?','Do you work remotely or only in Dakar?','Do you work remotely?'],
+    timing:['Quels sont tes délais habituels ?','What are your usual timelines?'],
+    process:['Comment se déroule un projet avec toi ?','How does a project with you work?','How do you work?'],
+    pricing:['Quels sont tes tarifs ?','What are your rates?','How much do you charge?','What is your hourly rate?','Rates?']
+  };
+  for(const [id,list] of Object.entries(faq))for(const q of list)assert.deepEqual(match(q).ids,[id],q);
+});
+test('"rate" outside pricing does not trigger the pricing answer',()=>{
+  for(const q of ['What is your success rate?','Rate his skills','What are the error rates?','Quels projets peux-tu prendre en charge ?'])assert.ok(!match(q).ids.includes('pricing'),q);
+  assert.deepEqual(match('What projects has he built?').ids,['projects']);
+  assert.deepEqual(match('Quels types de projets as-tu réalisés ?').ids,['projects']);
+  assert.deepEqual(match('Tes projets et tes tarifs ?').ids,['pricing','projects']);
+});

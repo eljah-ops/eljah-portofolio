@@ -202,6 +202,9 @@ h1{margin:0;font-size:clamp(36px,4vw,58px);line-height:1;font-weight:600;letter-
 .ai .logos a:hover img,.ai .logos a:focus-visible img{box-shadow:0 0 0 2px #06282e}
 .dev :focus-visible,.ai :focus-visible{outline-color:currentColor}
 .extras{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 14px;font-size:13px;color:var(--mute)}
+/* Zone tactile agrandie sans déplacer la ligne */
+.extras a{padding-block:8px;margin-block:-8px}
+.facts a{padding-block:8px}
 #parcours{padding-top:0}
 #langues{margin-top:40px;scroll-margin-top:90px}
 .lang-list,.facts{margin-top:10px}
@@ -413,7 +416,7 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
   .role-row{grid-template-columns:minmax(0,1fr)}
   .hero-text{padding-bottom:22px}
   .hero-actions{gap:10px}.hero-actions .btn{padding-inline:17px}
-  .kira-body{width:70px}.kira.duck{transform:translateY(54px)}.kira-says{max-width:min(262px,68vw);margin-bottom:40px}
+  .kira-body{width:70px}.kira.duck{transform:translateY(61px)}.kira-says{max-width:min(262px,68vw);margin-bottom:40px}
   .motion-toggle{bottom:2px}
   section{padding-block:60px}
   .hero{padding-block:calc(var(--bar) + 8px) 52px}
@@ -461,7 +464,7 @@ input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--bg);bo
 @media(min-width:1021px) and (max-width:1120px){.kit h3{font-size:14px}.logos>*{column-gap:6px}.logos b{font-size:13px;letter-spacing:-.04em}}
 @media(min-width:801px) and (max-width:900px){h1{font-size:4vw}}
 @media(max-width:380px){.scrub .flow-steps li{padding-right:52px;font-size:13.5px}.node{padding-inline:7px;gap:0 6px}.node-icon{width:24px;height:24px}.node b{font-size:13.5px}}
-@media(max-width:340px){.node-icon{width:20px;height:20px}.node b{letter-spacing:-.03em}}
+@media(max-width:340px){.node-icon{width:20px;height:20px}.node b{letter-spacing:-.03em}.scrub .flow-steps li:lang(en){padding-right:68px}}
 @media(max-width:380px) and (max-height:660px){.node-out{font-size:13px;margin-top:2px;padding-top:1px}}
 /* De 360 à 411 px : les deux boutons de l’accueil tiennent sur une ligne */
 @media(max-width:411.98px){.hero-actions .btn{padding-inline:12px;font-size:15px}}

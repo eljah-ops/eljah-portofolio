@@ -18,6 +18,14 @@
 
 # Historique
 
+## Version anglaise, téléphone et clavier — 25 décembre 2026
+
+- Anglais : le projet Artist et trois formations sont traduits ; « resume » est la seule graphie affichée.
+- Kira : les cinq questions de la FAQ mènent à leur réponse en français et en anglais, y compris « What are your rates? ». Espace insécable avant « : » et « ? » en français.
+- Navigation rapide : un projet se retrouve par ses autres noms (`data-aliases`), donc dans les deux langues.
+- Téléphone : Kira descend de 61 px pendant la lecture pour laisser la légende libre ; numéro et lien « UI/UX » plus faciles à toucher.
+- Clavier : le menu mobile se ferme quand le focus quitte le menu et son bouton.
+
 ## Kira remplace Jack — 25 décembre 2026
 
 - Nouveau nom et nouveau dessin partout : page, bulle, guide, `CHATBOT.md`. L’image fournie n’est pas dans le dépôt, sa licence est inconnue.
