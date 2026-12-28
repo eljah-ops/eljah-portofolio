@@ -152,3 +152,16 @@ test('followups after a project stay on it, whatever the wording',()=>{
     assert.deepEqual(result.ids,['project-1'],q);assert.equal(result.followup,true,q);assert.equal(result.facet,facet,q);
   }
 });
+test('the city is added only when the question is about where Elijah is',()=>{
+  for(const q of ['Where is he based?','Where’s Elijah based?','Is he based in Dakar?','Où est basé Elijah ?','Tu habites à Dakar ?','Tu habites Dakar ?','What is his location?'])assert.equal(match(q).detail,'city',q);
+  for(const q of ['Une mission à Dakar ?','Je cherche un développeur à Dakar pour mon entreprise']){const result=match(q);assert.deepEqual(result.ids,['location'],q);assert.equal(result.detail,undefined,q);}
+});
+test('the place of a relative, a company or a thing is not Elijah’s',()=>{
+  for(const q of ['Où habite ta mère ?','Is his family based in France?','Where is the company based?','Il habite toujours chez ses parents ?','What is the location of the database?','Ta sœur est à Dakar ?'])assert.deepEqual(match(q).ids,[],q);
+  assert.deepEqual(match('Where is it based?',match('VoteNow')).ids,[]);
+});
+test('the number of projects answers only a count of projects',()=>{
+  for(const q of ['How many hours a week does he work?','How many people does he work with?','How many people work on your projects?'])assert.equal(match(q).detail,undefined,q);
+  for(const q of ['How many React projects?','Combien as-tu de projets ?','Combien de sites as-tu créés ?','How many apps has he built?'])assert.equal(match(q).detail,'count',q);
+  for(const q of ['Has he created a company?','As-tu créé une entreprise ?'])assert.deepEqual(match(q).ids,[],q);
+});

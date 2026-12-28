@@ -1,7 +1,7 @@
 /* Public-content guide. The pure routing engine is also exported for Node tests. */
 (function (root) {
   'use strict';
-  const normalize = value => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
+  const normalize = value => String(value).toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
   const has = (value, phrase) => (` ${value} `).includes(` ${normalize(phrase)} `);
   const aliases = {
     automation: ['ia','intelligence artificielle','automatisation','automatisations','orchestration','ai','automation','automations'],
@@ -29,7 +29,7 @@
     [/\b(j|t|vous) ai\b/, ''],
     [/\b(applis?|applications?) (mobiles? )?(pour|sur|de) ((un|le|les) )?telephones?\b/, '$1'],
     [/\b(en combien (de|d) (jours|mois)|combien (de|d) (jours|mois) (pour|faut il|ca prend))\b/, 'delai'],
-    [/\bcombien (de|d)\b/, ''],
+    [/\bcombien ((as tu|avez vous|a t il) )?(de|d)\b/, ''],
     [/\btemps (?=reel)/, ''],
     [/\btemps libre\b/, 'loisirs'],
     [/\btemps (plein|partiel)\b/, 'emploi'],
@@ -43,10 +43,23 @@
     'ou (est ce que |est ce qu )?((tu|il|vous|elijah) )?(habite[sz]?|vi[st]|vivez|es|est|etes|travaille[sz]?|bosse[sz]?|se trouve)( (t )?(tu|il|vous|elijah))?( base| situe)?',
     '(t|tu|il|vous|elijah) (habite[sz]?|vi[st]|vivez|es|est|etes|travaille[sz]?|bosse[sz]?|se trouve)( base| situe)? ou',
     '(dans )?quel(le)? (est )?((ta|sa|votre) )?(ville|pays)( (habite[sz]?|vi[st]|vivez|es|est|etes) (t )?(tu|il|vous|elijah))?',
-    'where (do|does) (you|he|elijah) live',
-    'where( is| are| s) (you|he|elijah)( located| living)?',
+    'ou (es|est|etes) (base|situe) (tu|il|vous|elijah)',
+    '(est ce que |est ce qu )?(tu|il|vous|elijah) (habite[sz]?|vi[st]|vivez|es|est|etes|travaille[sz]?)( toujours)?( base| situe)? (a )?dakar',
+    '(habite[sz]?|vi[st]|vivez|es|est|etes|travaille[sz]?) (t )?(tu|il|vous|elijah)( toujours)?( base| situe)? (a )?dakar',
+    'where (do|does) (you|he|elijah) (currently )?(live|work)',
+    'where( is| are| s) (you|he|elijah)( currently)?( based| located| living)?',
+    '(is|are) (you|he|elijah)( still| currently)?( based| located| living)? in dakar',
+    '(do|does) (you|he|elijah)( still| currently)? live in dakar',
+    '(what is|what s|quelle est|c est quoi) (his|your|elijah s|ta|sa|votre) (current )?(location|city|localisation|ville)',
     '(in )?(what|which) (city|country|town)( (is|are) (you|he|elijah)( living)?( in)?| (do|does) (you|he|elijah) live( in)?)?'
   ].join('|') + ')( (exactement|actuellement|maintenant|en ce moment|aujourd hui|exactly|currently|now|right now|at the moment|today|please|stp|svp))*$');
+  // Le lieu d’un proche, d’une entreprise ou d’un objet n’est pas celui d’Elijah : la page n’en dit rien
+  const relatives = 'mere|pere|freres?|soeurs?|parents?|famille|copine|copain|femme|mari|enfants?|amie?s?|mother|father|mom|dad|brothers?|sisters?|family|girlfriend|boyfriend|wife|husband|kids?|children|friends?';
+  const things = 'clients?|entreprises?|societe|siege|bureaux?|patron|employeur|equipe|serveurs?|base de donnees|donnees|company|companies|headquarters|office|boss|employer|team|customers?|servers?|databases?|data|hosting|it|its|projets?|projects?|applis?|applications?|apps?|sites?|websites?';
+  const placeWords = /\b(habite[sz]?|situe|localisation|location|based|located)\b/;
+  const aboutElijah = /\b(tu|il|vous|elijah|you|he) ((es|est|etes|is|are) )?((toujours|still|currently) )?(habite[sz]?|base|situe|based|located)\b|\b(habite[sz]?|situe|is|are) (t )?(tu|il|vous|elijah|you|he)\b/;
+  const ofElijah = new RegExp(`\\b(ta|sa|ton|son|tes|ses|votre|vos|your|his|elijah s) (${relatives}|${things})\\b`);
+  const asksOtherPlace = query => !/\b(distance|remote|remotely|teletravail)\b/.test(query) && (ofElijah.test(query) || placeWords.test(query) && (new RegExp(`\\b(${relatives})\\b`).test(query) || new RegExp(`\\b(${things})\\b`).test(query) && !aboutElijah.test(query)));
   // Tournures essayées en dernier, si rien d’autre n’est reconnu, dans cet ordre. Dans le doute : « non précisée »
   const phrasings = {
     hobbies: /\b(when|quand|lorsque) .*\b(not (coding|working)|(codes?|codez|travailles?|travaillez) pas)\b|\bfor fun$/,
@@ -60,7 +73,7 @@
     contact: /^(phone|tel)( number)?$|\b(your|his|elijah s) phone( number)?( please)?$|\ba phone number$|\b(your|his) number( please)?$|\b(by|on the) phone$|\b(ton|son|votre|un) tel( stp| svp)?$|\b(tes|ses|vos|your|his) (reseaux sociaux|socials?( media| networks?)?)$|\b(t|vous|lui) ecrire$|\b(interview|write to|talk to|speak (to|with)) (you|him|elijah)\b/,
     services: /^(?!.*\b(this|ce|cette) (site|website|app|appli|application)\b).*\b(faire|fais|faites|creer|developper|installer|configurer|depanner?|reparer?|besoin|veux|voudrais|build|make|create|develop|design|fix|repair|install|set up|need|want) (me |us |nous )?((a|an|un|une|d un|d une|des|du|le|les|mon|notre|my|our) )?(\w+ )?(sites?|websites?|web|apps?|applis?|wifi|wi fi|reseaux?|networks?|ordinateurs?|computers?|pc)\b/,
     skills: /\b(points? forts?|strengths?|programmation|programming|reseaux?|networks?|networking|cybersecurite|cybersecurity)\b|\b(you|he|elijah) good at$|\bmaitrise[sz]? (t )?(tu |il |vous )?quoi$|\bque maitrise[sz]? (t )?(tu|il|vous|elijah)$/,
-    projects: /\b(tu|il|vous|elijah) (as|a|avez) (deja )?(realise|cree|developpe|construit)\b|\b(as|a|avez) (t )?(tu|il|vous) (deja )?(realise|cree|developpe|construit)e?s?\b|\b(have|has) (you|he|elijah) (made|created|developed)\b|\b(as|avez|have|has|fait|many) .*\b(apps?|applis?)\b|\b(tes|ses|vos) travaux\b|\b(ton|son|votre|your|his) portfolio$/,
+    projects: /\bce qu(e|) ?(tu|il|vous|elijah) (as|a|avez) (deja )?(realise|cree|developpe|construit)\b|\b(realise|cree|developpe|construit) quoi$|\b(que?|quoi|sites?|apps?|applis?) (as|a|avez) (t )?(tu|il|vous) (deja )?(realise|cree|developpe|construit)e?s?$|\bwhat (have|has) (you|he|elijah) (made|created|developed)\b|\b(as|avez|have|has|fait|many) .*\b(apps?|applis?)\b|\b(tes|ses|vos) travaux\b|\b(ton|son|votre|your|his) portfolio$/,
     profile: /\bwhat (do|does) (you|he|elijah) do( (exactly|for a living))?$|\b(tu|il|elijah) fai[st] quoi( (exactement|dans la vie))?$|\bque (fais|fait|faites) (t )?(tu|il|vous|elijah)( dans la vie)?$|\b(ton|son|votre) metier\b|\b(your|his|current) job$/,
     greeting: /^(slt|coucou|hey|good (morning|afternoon|evening)|ca va|how are you)\b/
   };
@@ -76,6 +89,7 @@
     const tech = technologies.filter(t => has(topic,t));
     const named = projects.filter(p => p.aliases.some(alias => has(query,alias))).map(p => p.id);
     let subjects = Object.entries(aliases).map(([id, words]) => ({id, score: words.reduce((n,w)=>n+(has(topic,w)?1:0),id==='pricing'&&asksRates(query)?1:0)})).filter(t=>t.score).sort((a,b)=>b.score-a.score);
+    if (asksOtherPlace(query)) subjects = subjects.filter(s=>s.id!=='location');
     if (!tech.length && subjects.some(s=>practical.includes(s.id)) && !asksProjects(query)) subjects = subjects.filter(s=>s.id!=='projects');
     if (named.length) return {ids:named.slice(0,2), tech};
     if (isPrivate(query)) return {ids:[],tech};
@@ -95,7 +109,8 @@
   }
   function facetOf(q){const n=normalize(q);if(/\b(role|contribution)\b/.test(n))return 'role';if(/\b(lien|link|demo)\b/.test(n))return 'link';if(/\b(statut|status|termine|finished)\b/.test(n))return 'status';if(/\b(stack|technologies|technologie|technology)\b/.test(n))return 'tech';return null;}
   // Fait à donner en première ligne : le nombre de projets ou la ville
-  function detailOf(query,id){if(id==='projects'&&/\b(combien|nombre|how many|number of)\b/.test(query))return 'count';if(id==='location'&&!/\b(distance|remote|remotely|teletravail)\b/.test(query))return 'city';return null;}
+  const countsProjects = new RegExp(`\\b(combien|nombre|how many|number of)( (de|d|of|tes|ses|vos|your|his|the|as|a|avez|t|tu|il|vous|web|mobile|${technologies.filter(t=>!t.includes('+')).join('|')}))* (projets?|projects?|sites?|websites?|apps?|applis?|applications?|realisations?)\\b`);
+  function detailOf(query,id){if(id==='projects'&&countsProjects.test(query))return 'count';if(id==='location'&&asksPlace.test(query))return 'city';return null;}
   function route(question,previous,projects=[]){const result=resolve(question,previous,projects);const facet=facetOf(question);const query=normalize(question);delete result.facet;if(facet==='tech'&&result.ids[0]==='skills'&&previous?.ids.some(id=>id.startsWith('project-'))&&referencesCurrentProject(query))result.ids=previous.ids;if(result.followup)result.tech=[];if(facet&&result.ids.some(id=>id.startsWith('project-')))result.facet=facet;const detail=detailOf(query,result.ids[0]);delete result.detail;if(detail)result.detail=detail;return result;}
   function supports(tags,technology){const canonical=v=>normalize(v).replace(/\bhtml5\b/g,'html').replace(/\bcss3\b/g,'css');const t=canonical(technology);return tags.some(tag=>canonical(tag)===t || (['ui','ux'].includes(t)&&canonical(tag).split(' ').includes(t)));}
   const engine = {normalize,route,supports};
