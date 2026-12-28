@@ -90,3 +90,8 @@
 - Accueil : six projets visibles, quatre repliés derrière un bouton. Un filtre, un logo, l'assistant ou un lien direct les rouvre ; sans JavaScript, tout reste visible. Momentum retiré : ni image, ni lien.
 - Loisirs : bande de quatre vignettes. L'image de Naruto, sans licence libre, est remplacée par un dessin original.
 - Avis : textes inchangés, mise en page resserrée. De nouveaux textes sont à demander aux auteurs.
+
+## 28 décembre 2026 — Le guide de Kira reste entier
+
+- Après deux ou trois questions, la fenêtre du guide défilait elle-même : l'en-tête et la croix sortaient de l'écran. `.chat-scroll` devient le repère de ses textes masqués (`position:relative`).
+- Mieux comprendre les questions simples (téléphone, ville, école) : refusé par QA après deux tours, non publié. Travail gardé sur la branche `claude/kira-comprehension`.
