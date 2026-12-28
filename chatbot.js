@@ -6,16 +6,16 @@
   const aliases = {
     automation: ['ia','intelligence artificielle','automatisation','automatisations','orchestration','ai','automation','automations'],
     cv: ['cv','resume','curriculum','curriculum vitae','download','telecharger'],
-    contact: ['contact','contacter','joindre','email','mail','telephone','numero','linkedin','github','coordonnees','reach','phone','tel','telephoner','appeler','call you','call him','call elijah','whatsapp','your number','his number','get in touch'],
+    contact: ['contact','contacter','joindre','email','mail','telephone','numero','linkedin','github','coordonnees','reach','t appeler','vous appeler','l appeler','i call you','i call him','i call elijah','whatsapp','get in touch'],
     languages: ['langue','langues','anglais','francais','wolof','language','languages','english','french'],
     availability: ['stage','alternance','disponible','disponibilite','recruter','recrutement','embaucher','emploi','internship','apprenticeship','availability','available','hire','hiring','stages','stagiaire','alternances','intern','internships'],
     skills: ['competence','competences','outil','outils','stack','technologie','technologies','technique','techniques','skill','skills','tool','tools','technology','langage','langages'],
     education: ['formation','formations','etude','etudes','ecole','diplome','estm','education','training','school','etudie','etudies','etudiez','etudier','etudiant','diplomes','universite','study','studies','studied','studying','student','degree','degrees','diploma','university'],
     certificates: ['certification','certifications','certificat','certificats','attestation','attestations','certificate','certificates','credly','certif','certifs'],
-    services: ['service','services','prestation','prestations','site vitrine','maintenance','depannage','propose','prendre en charge','offer','projects can you handle','projects do you handle','projects can you take on','projects do you take on','depanner','depanne','reparer','repare','repair'],
-    location: ['distance','dakar','localisation','remote','remotely','teletravail','situe','habite','location','based','habites','habitez','habiter','on site','sur site','where do you work','where does he work'],
+    services: ['service','services','prestation','prestations','site vitrine','maintenance','depannage','propose','prendre en charge','offer','projects can you handle','projects do you handle','projects can you take on','projects do you take on'],
+    location: ['distance','dakar','localisation','remote','remotely','teletravail','situe','habite','location','based','on site','sur site','where do you work','where does he work'],
     timing: ['delai','delais','duree','semaine','semaines','temps','livraison','deadline','deadlines','timeline','timelines','delivery','how long does','how long will','how long would'],
-    process: ['methode','etapes','processus','deroulement','deroule','process','workflow','how do you work','how does a project','project with you','se passe un projet','how does it work','if i hire','if we work','suivi','follow up'],
+    process: ['methode','etapes','processus','deroulement','deroule','process','workflow','how do you work','how does a project','project with you','se passe un projet','how does it work if','if i hire','if we work'],
     pricing: ['tarif','tarifs','prix','cout','budget','devis','combien','facture','price','prices','pricing','cost','costs','quote','you charge','he charge','elijah charge','coute','coutent','trop cher','pas cher','est cher','expensive','fees'],
     hobbies: ['loisir','loisirs','passion','passions','interet','interets','anime','naruto','football','foot','basket','gaming','hobby','hobbies','interest','interests','free time','spare time','outside work','outside of work','sport','sports'],
     projects: ['projet','projets','realisation','realisations','application','applications','project','projects','built','work'],
@@ -27,11 +27,8 @@
   // Expressions où un mot de sujet a un autre sens, corrigées avant la recherche du sujet
   const rewrites = [
     [/\b(j|t|vous) ai\b/, ''],
-    [/\b(phone|mobile|telephone) (apps?|applications?|projects?)\b/, 'application'],
-    [/\b(apps?|applis?|applications?) (mobiles? )?((pour|sur|de|for|on) )?((un|le|les|a|the) )?(telephones?|phones?)\b/, 'application'],
-    [/\b(on|for|sur|pour|fix|repair|reparer|depanner) ((a|my|un|mon|le) )?(telephone|phone)\b(?! (call|interview|number))/, '$1'],
-    [/\btel (?=(que|projet|site|outil|besoin)\b)/, ''],
-    [/\bcombien (de|d) (jours|semaines|mois)\b/, 'delai'],
+    [/\b(applis?|applications?) (mobiles? )?(pour|sur|de) ((un|le|les) )?telephones?\b/, '$1'],
+    [/\b(en combien (de|d) (jours|mois)|combien (de|d) (jours|mois) (pour|faut il|ca prend))\b/, 'delai'],
     [/\bcombien (de|d)\b/, ''],
     [/\btemps (?=reel)/, ''],
     [/\btemps libre\b/, 'loisirs'],
@@ -41,24 +38,34 @@
     [/\b(numero|number) (1|un|one)\b/, ''],
     [/\bpostgres\b/, 'postgresql']
   ];
-  // Tournures essayées seulement si aucun mot de sujet n’est reconnu, dans cet ordre
+  // Lieu actuel seulement : la question entière doit porter dessus (ni naissance, ni voyages, ni objets)
+  const asksPlace = new RegExp('^((bonjour|salut|hi|hello|et|and|dis moi) )?(' + [
+    'ou (est ce que |est ce qu )?((tu|il|vous|elijah) )?(habite[sz]?|vi[st]|vivez|es|est|etes|travaille[sz]?|bosse[sz]?|se trouve)( (t )?(tu|il|vous|elijah))?( base| situe)?',
+    '(t|tu|il|vous|elijah) (habite[sz]?|vi[st]|vivez|es|est|etes|travaille[sz]?|bosse[sz]?|se trouve)( base| situe)? ou',
+    '(dans )?quel(le)? (est )?((ta|sa|votre) )?(ville|pays)( (habite[sz]?|vi[st]|vivez|es|est|etes) (t )?(tu|il|vous|elijah))?',
+    'where (do|does) (you|he|elijah) live',
+    'where( is| are| s) (you|he|elijah)( located| living)?',
+    '(in )?(what|which) (city|country|town)( (is|are) (you|he|elijah)( living)?( in)?| (do|does) (you|he|elijah) live( in)?)?'
+  ].join('|') + ')( (exactement|actuellement|maintenant|en ce moment|aujourd hui|exactly|currently|now|right now|at the moment|today|please|stp|svp))*$');
+  // Tournures essayées en dernier, si rien d’autre n’est reconnu, dans cet ordre. Dans le doute : « non précisée »
   const phrasings = {
-    hobbies: /\b(codes?|codez|travailles?|travaillez) pas\b|\bnot (coding|working)\b|\bfor fun\b|\bweek ?ends?\b/,
-    languages: /\b(tu|il|vous) parle[sz]? (?!(de|du|des|a|au|avec|sur)\b)|\b(you|he|elijah) speaks? (?!(to|with|about)\b)/,
-    education: /\b(cursus|college|graduated?|major)\b/,
-    process: /\b(travaille|travailler|bosse|bosser) ensemble\b|\b(se passe comment|comment ca se passe)\b|\b(after|apres) .*\b(site|website|launch|live|ligne|lancement)\b/,
-    timing: /\bhow (fast|soon|quickly|much time)\b|\bhow long\b(?! (have|has|did))|\b(rapidement|vite|when will)\b/,
-    pricing: /\bhow much$|\bhow much (is|for|would|will|to|does it|do (i|we)|do you (ask|take|want))\b/,
-    availability: /\b(freelance|freelancer|cdi|cdd|full time|part time|commencer|libre)\b|\bjoin (our|my|the) (team|company)\b|^jobs?$|\b(a|any|new) jobs?\b|\blooking for$|\blooking for .*\b(work|position|role|opportunit(y|ies)|developer)\b|\bque (re)?cherche[sz]?\b|\bcherche[sz]? .*\b(travail|poste|mission|opportunites?|developpeur)\b|\b(can|could) (you|he) start\b/,
-    location: /\b(you|he|elijah) lives?\b|\b(tu|il|elijah) vi[st]\b|\b(vis tu|vit il|vivez)\b|^where (is|are|s) (you|he|elijah)\b|^ou (es|est|etes|travaille[sz]?|bosse[sz]?)\b|^(t|tu|il|vous|elijah) .*\bou$|\b(deplace[sz]?|located|onsite|sur place|presentiel)\b|\b(what|which|quel|quelle|dans quelle?) (ville|pays|city|country) .*\b(tu|il|vous|you|he)\b/,
-    contact: /\b(reseaux sociaux|social (media|networks?)|ecrire|joignable|entretien|interview|write to|talk to|speak (to|with))\b/,
-    services: /\b(can|could) (you|he) (build|make|create|develop|design|fix|install|set up)\b|\b(peux|peut|pouvez) (tu |il |vous )?(me |m |nous )?(faire|creer|developper|installer|configurer)\b|\b(faire|fais|faites|besoin|veux|voudrais|build|make|need|want) .*\b(sites?|websites?|apps?|applis?)\b/,
-    skills: /\b(maitrise[sz]?|points? forts?|strengths?|good at|programmation|programming|reseaux?|networks?|networking|cybersecurite|cybersecurity)\b/,
-    projects: /\b(travaux|realise[sr]?|cree|developpe|construit|created|made|apps?|applis?)\b|\b(ton|son|votre|your|his) portfolio\b/,
-    profile: /\bwhat (do|does) (you|he|elijah) do\b|\b(fais|fait|faites) quoi\b|\bque (fais|fait|faites)\b|\b(metier|yourself|(your|his|current) job)\b/
+    hobbies: /\b(when|quand|lorsque) .*\b(not (coding|working)|(codes?|codez|travailles?|travaillez) pas)\b|\bfor fun$/,
+    languages: /\b(arabe|arabic|espagnol|spanish|allemand|german|italien|italian|portugais|portuguese|chinois|chinese|bilingue|bilingual)\b/,
+    education: /\b(cursus|college|graduated?)\b|\b(your|his) major$/,
+    process: /\bon (peut |pourrait |va )?(travaille|travailler|bosse|bosser) ensemble\b|\b(help|support|aide[sz]?|suivi|follow up)\b.*\b(after|apres)\b/,
+    availability: /\b(freelance|freelancer|cdi|cdd|full time|part time)\b|\b(es|est|etes|seras?) (tu |il |vous )?libre\b|\b(peux|peut|pouvez|pourrais|pourrait) (tu |il |vous )?commencer\b|\b(can|could) (you|he) start\b|\bjoin (our|my) (team|company)\b|^jobs?$|\b(you|he|elijah) looking for$|\b(looking for|open to|need|want) .*\b(jobs?|work|position|role|opportunit(y|ies)|developer)\b|\bque (re)?cherche[sz]? (t )?(tu|il|vous|elijah)$|\bcherche[sz]? .*\b(travail|poste|mission|opportunites?|developpeur)\b/,
+    timing: /^how long$|\bhow long (to|for)\b|\bhow much time (do you need|to|for|will|does it)\b|\bwhen will .*\b(ready|done|finished)$/,
+    pricing: /^((and|so) )?how much$|\bhow much (is|for|would|will) (it|an? (\w+ )?(site|website|app|project))\b|\bhow much (does it|do you (ask|take|want))\b/,
+    location: asksPlace,
+    contact: /^(phone|tel)( number)?$|\b(your|his|elijah s) phone( number)?( please)?$|\ba phone number$|\b(your|his) number( please)?$|\b(by|on the) phone$|\b(ton|son|votre|un) tel( stp| svp)?$|\b(tes|ses|vos|your|his) (reseaux sociaux|socials?( media| networks?)?)$|\b(t|vous|lui) ecrire$|\b(interview|write to|talk to|speak (to|with)) (you|him|elijah)\b/,
+    services: /^(?!.*\b(this|ce|cette) (site|website|app|appli|application)\b).*\b(faire|fais|faites|creer|developper|installer|configurer|depanner?|reparer?|besoin|veux|voudrais|build|make|create|develop|design|fix|repair|install|set up|need|want) (me |us |nous )?((a|an|un|une|d un|d une|des|du|le|les|mon|notre|my|our) )?(\w+ )?(sites?|websites?|web|apps?|applis?|wifi|wi fi|reseaux?|networks?|ordinateurs?|computers?|pc)\b/,
+    skills: /\b(points? forts?|strengths?|programmation|programming|reseaux?|networks?|networking|cybersecurite|cybersecurity)\b|\b(you|he|elijah) good at$|\bmaitrise[sz]? (t )?(tu |il |vous )?quoi$|\bque maitrise[sz]? (t )?(tu|il|vous|elijah)$/,
+    projects: /\b(tu|il|vous|elijah) (as|a|avez) (deja )?(realise|cree|developpe|construit)\b|\b(as|a|avez) (t )?(tu|il|vous) (deja )?(realise|cree|developpe|construit)e?s?\b|\b(have|has) (you|he|elijah) (made|created|developed)\b|\b(as|avez|have|has|fait|many) .*\b(apps?|applis?)\b|\b(tes|ses|vos) travaux\b|\b(ton|son|votre|your|his) portfolio$/,
+    profile: /\bwhat (do|does) (you|he|elijah) do( (exactly|for a living))?$|\b(tu|il|elijah) fai[st] quoi( (exactement|dans la vie))?$|\bque (fais|fait|faites) (t )?(tu|il|vous|elijah)( dans la vie)?$|\b(ton|son|votre) metier\b|\b(your|his|current) job$/,
+    greeting: /^(slt|coucou|hey|good (morning|afternoon|evening)|ca va|how are you)\b/
   };
   // Questions personnelles : le portfolio n’y répond pas, même si un autre mot évoque un sujet
-  const isPrivate = query => /\b(age|salaires?|salary|marie|naissance|birthday|how old|combien (tu |il |vous )?gagne[sz]?|how much (do|does) (you|he|elijah) (earn|make))\b/.test(query);
+  const isPrivate = query => /\b(age|salaires?|salary|marie|naissance|birthday|born|grew up|grow up|grandi|grandir|originaire|natale?|(es|est|etes) (t )?(tu |il |vous )?nee?|how old|combien (tu |il |vous )?gagne[sz]?|how much (do|does) (you|he|elijah) (earn|make))\b/.test(query);
   // « un projet » ou « work » dans une question pratique ne demande pas la liste des projets. Ordre de la FAQ
   const practical = ['services','location','timing','process','pricing'];
   const asksProjects = query => /\b(projets|projects|realisations?|applications|built)\b/.test(query.replace(/\b((types?|kinds?|sortes?|genres?) (de|of) (projets?|projects?)|projects? (can|do) you)\b/g,' '));
@@ -81,11 +88,10 @@
     }
     if (tech.length) return {ids: previous?.ids.some(id=>id.startsWith('project-')) && /^(et |and |avec |with |utilise|uses|does it)/.test(query) ? previous.ids : ['skills'],tech};
     const phrased = Object.keys(phrasings).find(id => phrasings[id].test(topic));
-    if (phrased) return {ids:[phrased],tech};
-    if (/^(bonjour|salut|slt|coucou|hello|hey|bonsoir|hi|good (morning|afternoon|evening)|ca va|how are you|merci|thanks|thank you)\b/.test(query)) return {ids:['greeting'],tech};
+    if (!phrased && /^(bonjour|salut|hello|bonsoir|hi|merci|thanks|thank you)\b/.test(query)) return {ids:['greeting'],tech};
     if (/^(et ensuite|et plus|plus|details|detail|en savoir plus|continue|tell me more|more|and more|explique|explain)( |$)/.test(query) && previous) return {...previous, followup:true};
     if (/\b(role|contribution|lien|demo|link|statut|status)\b/.test(query) && previous?.ids.some(id=>id.startsWith('project-'))) return {...previous,followup:true};
-    return {ids:[],tech};
+    return {ids:phrased?[phrased]:[],tech};
   }
   function facetOf(q){const n=normalize(q);if(/\b(role|contribution)\b/.test(n))return 'role';if(/\b(lien|link|demo)\b/.test(n))return 'link';if(/\b(statut|status|termine|finished)\b/.test(n))return 'status';if(/\b(stack|technologies|technologie|technology)\b/.test(n))return 'tech';return null;}
   // Fait à donner en première ligne : le nombre de projets ou la ville
@@ -170,13 +176,19 @@
   function historyReplace(href){try{root.history.replaceState(null,'',href);}catch{/* file preview still supports navigation */}}
   const labelForQuestion=id=>questions[id]?tr(...questions[id]):label(id);
   function topicButton(id){const button=make('button','',label(id));button.onclick=()=>ask(labelForQuestion(id),id);return button;}
+  // Le numéro reste un texte simple pour la copie, mais il s’appelle d’un toucher
+  function paragraph(value){
+    const tel=$('#contact .facts a[href^="tel:"]');
+    if(!tel||value!==text(tel))return make('p','',value);
+    const p=make('p'),a=make('a','',value);a.href=tel.getAttribute('href');a.setAttribute('aria-label',tr('Appeler le ','Call ')+value);p.append(a);return p;
+  }
   function renderReply(item){
     const reply=make('article','chat-message assistant');
     reply.append(make('span','sr-only','Kira'));
     const results=item.result.ids.length?item.result.ids.map(id=>knowledge(id,item.result.tech,item.result)):[{title:tr('Une précision nécessaire','More information needed'),paragraphs:[tr('Cette information n’est pas précisée dans le portfolio. Elijah pourra vous répondre directement. Vous pouvez aussi explorer les sujets proposés.','This information is not specified in the portfolio. Elijah can answer you directly, or you can explore the suggested topics.')],actions:[{href:$('#contact a[href^="mailto:"]')?.getAttribute('href')||'#contact',title:tr('Contacter Elijah','Contact Elijah')}]}];
     if(!english())results.forEach(r=>{r.title=nbsp(r.title);r.paragraphs=r.paragraphs.filter(Boolean).map(nbsp);});
     results.forEach(result=>{
-      reply.append(make('h3','',result.title),...result.paragraphs.filter(Boolean).map(value=>make('p','',value)));
+      reply.append(make('h3','',result.title),...result.paragraphs.filter(Boolean).map(paragraph));
       const links=make('div','chat-sources');
       result.actions.forEach(action=>{const a=make('a','',action.title);a.href=action.href;if(action.href.startsWith('#'))a.onclick=e=>navigate(e,action.href);else if(!action.href.startsWith('mailto:')){a.target='_blank';a.rel='noopener';a.textContent+=' ↗';}links.append(a);});
       reply.append(links);

@@ -110,8 +110,8 @@ test('"rate" outside pricing does not trigger the pricing answer',()=>{
 });
 test('simple recruiter questions reach the topic that holds the answer',()=>{
   const topics={
-    contact:['What is his phone number?','Phone','Ton numéro ?','Tu as WhatsApp ?','Are you available for a phone call?'],
-    location:['Où habites-tu ?','Il vit où ?','Where are you from?','Where do you work?'],
+    contact:['What is his phone number?','Phone','Ton numéro ?','Tu as WhatsApp ?','Can I call you?'],
+    location:['Où habites-tu ?','Où es-tu ?','Il vit où en ce moment ?','Where is he based?','Quelle ville ?','What city does he live in?','Where do you work?'],
     education:['Où étudie-t-il ?','What did he study?','Is he a student?'],
     pricing:['How much?','How much for a website?','Combien ça coûte ?'],
     timing:['Combien de temps pour un site ?','En combien de jours fais-tu un site ?'],
@@ -138,4 +138,17 @@ test('counting projects is not a pricing question and asks for the number',()=>{
 test('ambiguous words do not trigger a wrong topic',()=>{
   for(const q of ['C’est toi le numéro 1 à Dakar ?','What is your success rate?','How many clients have you had?','Combien de clients as-tu eus ?','How old is he?','Quel est son salaire à TechLab ?','Combien gagnes-tu ?','How much does he earn?','Can you recommend a restaurant in Dakar?','How much do you sleep?'])assert.deepEqual(match(q).ids,[],q);
   for(const q of ['Do you have a phone app project?','Un projet d’application pour téléphone ?','Does the site work on a phone?','As-tu déjà fait un tel projet ?','As-tu un projet sur le temps réel ?'])assert.deepEqual(match(q).ids,['projects'],q);
+});
+test('only the current place is answered, never birth, origin, travel or objects',()=>{
+  for(const q of ['Où est-il né ?','Est-il né à Dakar ?','Where is he from?','What country was he born in?','Où as-tu grandi ?','Quel pays as-tu visité ?','Où est-ce que tu as appris à coder ?','Où est le code source ?','Il vit de quoi ?','Tu vis seul ?','Where is he going on holiday?'])assert.deepEqual(match(q).ids,[],q);
+});
+test('requests outside the portfolio stay unanswered',()=>{
+  for(const q of ['Can he repair my car?','Can you make coffee?','Peux-tu faire mes devoirs ?','Can you hack a phone?','What is your client’s phone number?','Does he speak at conferences?','Did he vote for the president?','How fast can he run?'])assert.deepEqual(match(q).ids,[],q);
+});
+test('followups after a project stay on it, whatever the wording',()=>{
+  const previous=match('VoteNow');
+  for(const [q,facet] of [['Où est la démo ?','link'],['Link to the app?','link'],['Phone app link?','link'],['status of the app','status'],['Tu as fait quoi, quel rôle ?','role'],['Tu as créé quoi, ta contribution ?','role'],['Plus de détails sur ce que tu as créé'],['Explain how it is made']]){
+    const result=match(q,previous);
+    assert.deepEqual(result.ids,['project-1'],q);assert.equal(result.followup,true,q);assert.equal(result.facet,facet,q);
+  }
 });

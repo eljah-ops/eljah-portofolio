@@ -22,7 +22,9 @@
 
 - Téléphone, lieu, études, tarif, nombre de projets : les formes courantes en français et en anglais mènent à la bonne réponse. Les mots ambigus (« numéro 1 », « temps réel », « phone app ») sont corrigés avant la recherche du sujet.
 - Le numéro s’affiche dans la réponse « contact », la ville en tête pour un lieu, le nombre de projets calculé depuis les fiches.
-- VoteNow et Cercle répondent aussi à « vote », « temps réel » et « blockchain » (`data-aliases`).
+- VoteNow répond aussi à « application de vote » et « projet temps réel », Cercle à « blockchain » (`data-aliases`).
+- Prudence : pour un lieu, la question entière doit porter sur le lieu actuel (`asksPlace`) ; naissance, origine, voyages et objets restent « non précisés ». Les tournures (`phrasings`) passent en dernier, après les questions de suite sur un projet.
+- Guide : `.chat-scroll` est en `position:relative`. Sans cela, les textes `sr-only` des messages débordaient de la fenêtre, qui défilait et cachait l’en-tête. Le numéro de la réponse « contact » est un lien d’appel.
 
 ## Version anglaise, téléphone et clavier — 25 décembre 2026
 
