@@ -12,7 +12,7 @@ Le guide fonctionne entièrement dans le navigateur, sans API, clé, modèle gé
 
 Les liens de source ouvrent les sections repliées, notamment les FAQ et certifications. Les liens de fiches projets déclenchent `portfolio-show-project` avec `{id}` pour réinitialiser les filtres éventuels. Les liens de démonstration et de CV proviennent du DOM. Tous les sujets et projets sont proposés à l’ouverture. Un projet peut recevoir des noms supplémentaires avec `data-aliases` dans `index.html`.
 
-Kira, le compagnon en bas de page, ouvre ce guide. Ses bulles et son animation sont dans `motion.js` ; la croix les coupe pour la visite.
+Kira, le compagnon en bas de page, ouvre ce guide. Ses bulles et son animation sont dans `motion.js` ; la croix les coupe pour la visite. Sa version 3D est dans `kira3d.js`. Le bouton « Écouter » de la bulle d’accueil utilise une voix installée sur l’appareil : aucun son automatique, aucun texte envoyé en ligne.
 
 ## Vérification
 

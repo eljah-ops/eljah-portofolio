@@ -163,6 +163,7 @@
     toggle.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
     last = 0; schedule();
     syncFlow();
+    syncSolid();
   };
   toggle.addEventListener('click', () => { paused = !paused; store('motion', paused ? 'off' : 'on'); syncMotion(); });
   reduced.addEventListener('change', () => { paused = reduced.matches; syncMotion(); });
@@ -278,14 +279,64 @@
   const look = $('.look', body);
   const gaze = { x: 0, y: 0, tx: 0, ty: 0, frame: 0 };
   let bubbleTimer, quiet = stored('kira') === 'quiet';
-  const hush = () => { bubble.hidden = true; clearTimeout(bubbleTimer); };
-  function say(text) {
-    if (quiet || $('dialog[open]')) return;
+  let solid = null, inSolid = false, asked = false, greeted = false; // version 3D, voir plus bas
+
+  /* Voix de l'appareil, seulement si le visiteur la demande. Ni fichier audio, ni voix en ligne. */
+  const listen = $('.kira-listen', bubble);
+  const speaker = window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  // Espaces insécables et tiret soudé à l'affichage, retirés avant la lecture
+  const HELLO = ['Salut, bienvenue\u00a0! Moi, c’est Kira. Une question sur Elijah\u00a0? Touchez-\u2060moi.', 'Hi, welcome! I’m Kira. A question about Elijah? Tap\u00a0me.'];
+  let welcome = false, speech = null, speechLimit;
+  const pickVoice = () => {
+    const voices = (speaker?.getVoices() || []).filter(voice => voice.localService && voice.lang.toLowerCase().startsWith(tr('fr', 'en')));
+    // Sur Mac, les premières voix de la liste sont des voix fantaisie : on vise d'abord les voix courantes
+    return voices.find(voice => voice.default) || voices.find(voice => /samantha|thomas|audrey|amélie/i.test(voice.name)) || voices.find(voice => /^(fr.fr|en.us)/i.test(voice.lang)) || voices[0];
+  };
+  const syncListen = () => {
+    listen.hidden = !welcome || !(speech || pickVoice());
+    listen.classList.toggle('on', !!speech);
+    $('span', listen).textContent = speech ? tr('Couper', 'Stop') : tr('Écouter', 'Listen');
+    listen.setAttribute('aria-label', speech ? tr('Couper la voix de Kira', 'Stop Kira’s voice') : tr('Écouter le message de Kira', 'Listen to Kira’s message'));
+  };
+  // Fin de lecture, quelle qu'en soit la cause
+  const endSpeech = () => {
+    if (!speech) return;
+    speech = null; clearTimeout(speechLimit);
+    speaker.cancel(); solid?.talk(false);
+    syncListen(); closeLater(3000);
+  };
+  const speak = () => {
+    const voice = pickVoice();
+    if (!voice) { syncListen(); return; }
+    const words = new SpeechSynthesisUtterance(tr(...HELLO).replace(/\u00a0/g, ' ').replace(/\u2060/g, ''));
+    Object.assign(words, { voice, lang: voice.lang, pitch: 1.35 });
+    words.onstart = () => { if (speech === words) { words.started = true; solid?.talk(true); if (inSolid) solid.wave(); } };
+    words.onend = words.onerror = () => { if (speech === words) endSpeech(); };
+    speech = words; syncListen();
+    speechLimit = setTimeout(endSpeech, 20000); // certains navigateurs n'annoncent jamais la fin
+    speaker.speak(words);
+  };
+  listen.addEventListener('click', () => { if (speech) endSpeech(); else speak(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endSpeech(); });
+  addEventListener('pagehide', endSpeech);
+  if (speaker) { speaker.onvoiceschanged = syncListen; speaker.getVoices(); }
+
+  // La bulle attend la fin de la lecture et le départ du focus clavier
+  const held = () => speech || $(':focus-visible', bubble);
+  function closeLater(delay) {
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => { if (held()) closeLater(1500); else hush(); }, delay);
+  }
+  const hush = () => { endSpeech(); bubble.hidden = true; clearTimeout(bubbleTimer); };
+  function say(text, hello = false) {
+    if (quiet || held() || $('dialog[open]')) return;
+    welcome = hello; syncListen();
     $('.kira-talk', bubble).textContent = text;
     bubble.hidden = false;
     kira.classList.remove('hop'); void kira.offsetWidth; kira.classList.add('hop');
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(hush, 6500);
+    if (inSolid) solid[greeted ? 'hop' : 'wave'](); // en 3D, elle salue à la première bulle puis saute aux suivantes
+    greeted = greeted || inSolid;
+    closeLater(6500);
   }
   $('.kira-hush', kira).addEventListener('click', () => { quiet = true; store('kira', 'quiet'); hush(); body.focus(); });
   $$('[data-open-guide]', kira).forEach(button => button.addEventListener('click', hush));
@@ -301,8 +352,55 @@
     const dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height * .29, d = Math.hypot(dx, dy) || 1;
     const reach = Math.min(1, d / 160);
     gaze.tx = dx / d * reach * 9; gaze.ty = dy / d * reach * 5;
-    if (!gaze.frame) gaze.frame = requestAnimationFrame(follow);
+    solid?.look(dx / d * reach, dy / d * reach);
+    if (!inSolid && !gaze.frame) gaze.frame = requestAnimationFrame(follow);
   }, { passive: true });
+
+  /* Version 3D : chargée quand la page est au repos, montrée quand sa première image est prête.
+     Sans WebGL, en pause, en mouvement réduit ou en économie de données, le dessin SVG reste. */
+  const calm = () => paused || reduced.matches;
+  const whenIdle = work => window.requestIdleCallback ? requestIdleCallback(work, { timeout: 3000 }) : setTimeout(work, 600);
+  function syncSolid() {
+    if (inSolid) solid.play(!calm() && !$('dialog[open]'));
+    else if (solid) showSolid();
+    else askSolid();
+  }
+  function askSolid() {
+    if (asked || calm() || navigator.connection?.saveData || document.readyState !== 'complete') return;
+    asked = true;
+    whenIdle(() => {
+      if (calm()) { asked = false; return; } // redemandée à la reprise
+      const canvas = document.createElement('canvas');
+      canvas.className = 'kira-canvas'; canvas.setAttribute('aria-hidden', 'true');
+      if (!canvas.getContext('webgl', { antialias: false, depth: false, powerPreference: 'low-power' })) return;
+      const script = document.createElement('script');
+      script.src = 'kira3d.js?v=kira3d-2';
+      script.onload = () => {
+        body.append(canvas);
+        window.kira3d(canvas, {
+          ready(api) { solid = api; showSolid(); },
+          // Contexte perdu, erreur ou appareil trop lent : retour au dessin
+          fail() { solid = null; inSolid = false; kira.classList.remove('solid'); canvas.remove(); }
+        });
+      };
+      document.head.append(script);
+    });
+  }
+  async function showSolid() {
+    await Promise.allSettled($('.kira-art', body).getAnimations().map(hop => hop.finished)); // jamais au milieu d'un saut
+    if (!solid || inSolid || calm()) return;
+    solid.draw(true);
+    kira.classList.add('solid'); inSolid = true;
+    solid.smile(body.matches(':hover'));
+    solid.talk(!!speech?.started);
+    syncSolid();
+    if (!bubble.hidden && !greeted) { greeted = true; solid.wave(); }
+  }
+  body.addEventListener('pointerenter', () => solid?.smile(true));
+  body.addEventListener('pointerleave', () => solid?.smile(false));
+  new MutationObserver(() => { if ($('dialog[open]')) endSpeech(); syncSolid(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  addEventListener('load', askSolid);
+
   const LINES = {
     orchestration: ['Faites défiler\u00a0: la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],
     projets: ['Un projet vous intrigue\u00a0? Je peux vous en dire plus.', 'Curious about a project? I can tell you more.'],
@@ -317,12 +415,12 @@
   }), { rootMargin: '-45% 0px -50% 0px' });
   kira.hidden = false;
   Object.keys(LINES).forEach(id => watch.observe(document.getElementById(id)));
-  setTimeout(() => { if (scrollY < 200) say(tr('Bonjour, moi c’est Kira. Une question sur Elijah\u00a0? Touchez-moi.', 'Hi, I’m Kira. A question about Elijah? Tap me.')); }, 2200);
+  setTimeout(() => { if (scrollY < 200) say(tr(...HELLO), true); }, 2200);
   // Sur téléphone, Kira se baisse pendant la lecture et revient quand on remonte
   let lastY = scrollY;
   addEventListener('scroll', () => {
     if (Math.abs(scrollY - lastY) < 12) return;
-    const down = scrollY > lastY && scrollY > 300;
+    const down = scrollY > lastY && scrollY > 300 && !(held() && innerWidth < 800); // la bulle reste entière pendant la lecture
     kira.classList.toggle('duck', down);
     if (down && innerWidth < 800) hush();
     lastY = scrollY;
