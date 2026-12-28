@@ -108,3 +108,34 @@ test('"rate" outside pricing does not trigger the pricing answer',()=>{
   assert.deepEqual(match('Quels types de projets as-tu réalisés ?').ids,['projects']);
   assert.deepEqual(match('Tes projets et tes tarifs ?').ids,['pricing','projects']);
 });
+test('simple recruiter questions reach the topic that holds the answer',()=>{
+  const topics={
+    contact:['What is his phone number?','Phone','Ton numéro ?','Tu as WhatsApp ?','Are you available for a phone call?'],
+    location:['Où habites-tu ?','Il vit où ?','Where are you from?','Where do you work?'],
+    education:['Où étudie-t-il ?','What did he study?','Is he a student?'],
+    pricing:['How much?','How much for a website?','Combien ça coûte ?'],
+    timing:['Combien de temps pour un site ?','En combien de jours fais-tu un site ?'],
+    availability:['Is he looking for a job?','Quand peux-tu commencer ?','Tu cherches un temps plein ?'],
+    services:['Can you build me a website?','J’ai besoin d’un site'],
+    skills:['Tes points forts ?','What programming languages do you know?'],
+    hobbies:['What do you do in your free time?'],
+    process:['On peut travailler ensemble ?'],
+    profile:['What does he do?','What is your job?'],
+    languages:['Tu parles arabe ?'],
+    projects:['Montre tes travaux'],
+    greeting:['Salut, ça va ?','Hey']
+  };
+  for(const [id,list] of Object.entries(topics))for(const q of list)assert.equal(match(q).ids[0],id,q);
+  assert.deepEqual(match('Do you use Postgres?'),{ids:['skills'],tech:['postgresql']});
+});
+test('counting projects is not a pricing question and asks for the number',()=>{
+  for(const q of ['Combien de projets as-tu ?','How many projects do you have?','Nombre de projets'])assert.deepEqual(match(q),{ids:['projects'],tech:[],detail:'count'},q);
+  assert.deepEqual(match('Combien de projets Python ?'),{ids:['projects'],tech:['python'],detail:'count'});
+  assert.equal(match('Quels projets ?',match('Combien de projets ?')).detail,undefined);
+  assert.equal(match('Where do you live?').detail,'city');
+  assert.equal(match('Do you work remotely?').detail,undefined);
+});
+test('ambiguous words do not trigger a wrong topic',()=>{
+  for(const q of ['C’est toi le numéro 1 à Dakar ?','What is your success rate?','How many clients have you had?','Combien de clients as-tu eus ?','How old is he?','Quel est son salaire à TechLab ?','Combien gagnes-tu ?','How much does he earn?','Can you recommend a restaurant in Dakar?','How much do you sleep?'])assert.deepEqual(match(q).ids,[],q);
+  for(const q of ['Do you have a phone app project?','Un projet d’application pour téléphone ?','Does the site work on a phone?','As-tu déjà fait un tel projet ?','As-tu un projet sur le temps réel ?'])assert.deepEqual(match(q).ids,['projects'],q);
+});

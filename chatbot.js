@@ -6,35 +6,72 @@
   const aliases = {
     automation: ['ia','intelligence artificielle','automatisation','automatisations','orchestration','ai','automation','automations'],
     cv: ['cv','resume','curriculum','curriculum vitae','download','telecharger'],
-    contact: ['contact','contacter','joindre','email','mail','telephone','numero','linkedin','github','coordonnees','reach'],
+    contact: ['contact','contacter','joindre','email','mail','telephone','numero','linkedin','github','coordonnees','reach','phone','tel','telephoner','appeler','call you','call him','call elijah','whatsapp','your number','his number','get in touch'],
     languages: ['langue','langues','anglais','francais','wolof','language','languages','english','french'],
-    availability: ['stage','alternance','disponible','disponibilite','recruter','recrutement','embaucher','emploi','internship','apprenticeship','availability','available','hire','hiring'],
-    skills: ['competence','competences','outil','outils','stack','technologie','technologies','technique','techniques','skill','skills','tool','tools','technology'],
-    education: ['formation','formations','etude','etudes','ecole','diplome','estm','education','training','school'],
-    certificates: ['certification','certifications','certificat','certificats','attestation','attestations','certificate','certificates','credly'],
-    services: ['service','services','prestation','prestations','site vitrine','maintenance','depannage','propose','prendre en charge','offer','projects can you handle','projects do you handle','projects can you take on','projects do you take on'],
-    location: ['distance','dakar','localisation','remote','remotely','teletravail','situe','habite','location','based'],
+    availability: ['stage','alternance','disponible','disponibilite','recruter','recrutement','embaucher','emploi','internship','apprenticeship','availability','available','hire','hiring','stages','stagiaire','alternances','intern','internships'],
+    skills: ['competence','competences','outil','outils','stack','technologie','technologies','technique','techniques','skill','skills','tool','tools','technology','langage','langages'],
+    education: ['formation','formations','etude','etudes','ecole','diplome','estm','education','training','school','etudie','etudies','etudiez','etudier','etudiant','diplomes','universite','study','studies','studied','studying','student','degree','degrees','diploma','university'],
+    certificates: ['certification','certifications','certificat','certificats','attestation','attestations','certificate','certificates','credly','certif','certifs'],
+    services: ['service','services','prestation','prestations','site vitrine','maintenance','depannage','propose','prendre en charge','offer','projects can you handle','projects do you handle','projects can you take on','projects do you take on','depanner','depanne','reparer','repare','repair'],
+    location: ['distance','dakar','localisation','remote','remotely','teletravail','situe','habite','location','based','habites','habitez','habiter','on site','sur site','where do you work','where does he work'],
     timing: ['delai','delais','duree','semaine','semaines','temps','livraison','deadline','deadlines','timeline','timelines','delivery','how long does','how long will','how long would'],
-    process: ['methode','etapes','processus','deroulement','deroule','process','workflow','how do you work','how does a project','project with you'],
-    pricing: ['tarif','tarifs','prix','cout','budget','devis','combien','facture','price','prices','pricing','cost','costs','quote','you charge','he charge','elijah charge'],
-    hobbies: ['loisir','loisirs','passion','passions','interet','interets','anime','naruto','football','basket','gaming','hobby','hobbies','interest','interests'],
+    process: ['methode','etapes','processus','deroulement','deroule','process','workflow','how do you work','how does a project','project with you','se passe un projet','how does it work','if i hire','if we work','suivi','follow up'],
+    pricing: ['tarif','tarifs','prix','cout','budget','devis','combien','facture','price','prices','pricing','cost','costs','quote','you charge','he charge','elijah charge','coute','coutent','trop cher','pas cher','est cher','expensive','fees'],
+    hobbies: ['loisir','loisirs','passion','passions','interet','interets','anime','naruto','football','foot','basket','gaming','hobby','hobbies','interest','interests','free time','spare time','outside work','outside of work','sport','sports'],
     projects: ['projet','projets','realisation','realisations','application','applications','project','projects','built','work'],
     profile: ['profil','presentation','presente','parcours','qui','about','who','background','experience','techlab','tech lab','mentorat','mentor','mentoring','atelier','ateliers','workshop','workshops','responsable','responsabilite','responsabilites']
   };
-  const technologies = ['javascript','typescript','python','django','php','laravel','html','html5','css','css3','sql','mysql','postgresql','react','vue','angular','node','next','figma','git','linux','cisco','docker','render','java','c++','ui','ux','pdf js','github','supabase'];
+  const technologies = ['javascript','typescript','python','django','php','laravel','html','html5','css','css3','sql','mysql','postgresql','react','vue','angular','node','next','figma','git','linux','cisco','docker','render','java','c++','ui','ux','pdf js','github','supabase','rust','opencv','mcp'];
   // « rate » seul est ambigu (« success rate », « rate his skills ») : seules les tournures de tarif comptent
   const asksRates = query => /^rates?$|\b(your|his|elijah s|usual|current|hourly|daily|day|freelance|what|the) rates\b(?! of)|\b(your|his|elijah s|hourly|daily|day|freelance) rate\b(?! of)|\brates for\b/.test(query);
+  // Expressions où un mot de sujet a un autre sens, corrigées avant la recherche du sujet
+  const rewrites = [
+    [/\b(j|t|vous) ai\b/, ''],
+    [/\b(phone|mobile|telephone) (apps?|applications?|projects?)\b/, 'application'],
+    [/\b(apps?|applis?|applications?) (mobiles? )?((pour|sur|de|for|on) )?((un|le|les|a|the) )?(telephones?|phones?)\b/, 'application'],
+    [/\b(on|for|sur|pour|fix|repair|reparer|depanner) ((a|my|un|mon|le) )?(telephone|phone)\b(?! (call|interview|number))/, '$1'],
+    [/\btel (?=(que|projet|site|outil|besoin)\b)/, ''],
+    [/\bcombien (de|d) (jours|semaines|mois)\b/, 'delai'],
+    [/\bcombien (de|d)\b/, ''],
+    [/\btemps (?=reel)/, ''],
+    [/\btemps libre\b/, 'loisirs'],
+    [/\btemps (plein|partiel)\b/, 'emploi'],
+    [/\b(programming|coding) languages?\b/, 'langages'],
+    [/\b((?:numero|number) (?:1|un|one)|recommend|recommande[rsz]?|conseille[rsz]?|best|meilleure?s?)\b(.*) dakar\b/, '$1$2'],
+    [/\b(numero|number) (1|un|one)\b/, ''],
+    [/\bpostgres\b/, 'postgresql']
+  ];
+  // Tournures essayées seulement si aucun mot de sujet n’est reconnu, dans cet ordre
+  const phrasings = {
+    hobbies: /\b(codes?|codez|travailles?|travaillez) pas\b|\bnot (coding|working)\b|\bfor fun\b|\bweek ?ends?\b/,
+    languages: /\b(tu|il|vous) parle[sz]? (?!(de|du|des|a|au|avec|sur)\b)|\b(you|he|elijah) speaks? (?!(to|with|about)\b)/,
+    education: /\b(cursus|college|graduated?|major)\b/,
+    process: /\b(travaille|travailler|bosse|bosser) ensemble\b|\b(se passe comment|comment ca se passe)\b|\b(after|apres) .*\b(site|website|launch|live|ligne|lancement)\b/,
+    timing: /\bhow (fast|soon|quickly|much time)\b|\bhow long\b(?! (have|has|did))|\b(rapidement|vite|when will)\b/,
+    pricing: /\bhow much$|\bhow much (is|for|would|will|to|does it|do (i|we)|do you (ask|take|want))\b/,
+    availability: /\b(freelance|freelancer|cdi|cdd|full time|part time|commencer|libre)\b|\bjoin (our|my|the) (team|company)\b|^jobs?$|\b(a|any|new) jobs?\b|\blooking for$|\blooking for .*\b(work|position|role|opportunit(y|ies)|developer)\b|\bque (re)?cherche[sz]?\b|\bcherche[sz]? .*\b(travail|poste|mission|opportunites?|developpeur)\b|\b(can|could) (you|he) start\b/,
+    location: /\b(you|he|elijah) lives?\b|\b(tu|il|elijah) vi[st]\b|\b(vis tu|vit il|vivez)\b|^where (is|are|s) (you|he|elijah)\b|^ou (es|est|etes|travaille[sz]?|bosse[sz]?)\b|^(t|tu|il|vous|elijah) .*\bou$|\b(deplace[sz]?|located|onsite|sur place|presentiel)\b|\b(what|which|quel|quelle|dans quelle?) (ville|pays|city|country) .*\b(tu|il|vous|you|he)\b/,
+    contact: /\b(reseaux sociaux|social (media|networks?)|ecrire|joignable|entretien|interview|write to|talk to|speak (to|with))\b/,
+    services: /\b(can|could) (you|he) (build|make|create|develop|design|fix|install|set up)\b|\b(peux|peut|pouvez) (tu |il |vous )?(me |m |nous )?(faire|creer|developper|installer|configurer)\b|\b(faire|fais|faites|besoin|veux|voudrais|build|make|need|want) .*\b(sites?|websites?|apps?|applis?)\b/,
+    skills: /\b(maitrise[sz]?|points? forts?|strengths?|good at|programmation|programming|reseaux?|networks?|networking|cybersecurite|cybersecurity)\b/,
+    projects: /\b(travaux|realise[sr]?|cree|developpe|construit|created|made|apps?|applis?)\b|\b(ton|son|votre|your|his) portfolio\b/,
+    profile: /\bwhat (do|does) (you|he|elijah) do\b|\b(fais|fait|faites) quoi\b|\bque (fais|fait|faites)\b|\b(metier|yourself|(your|his|current) job)\b/
+  };
+  // Questions personnelles : le portfolio n’y répond pas, même si un autre mot évoque un sujet
+  const isPrivate = query => /\b(age|salaires?|salary|marie|naissance|birthday|how old|combien (tu |il |vous )?gagne[sz]?|how much (do|does) (you|he|elijah) (earn|make))\b/.test(query);
   // « un projet » ou « work » dans une question pratique ne demande pas la liste des projets. Ordre de la FAQ
   const practical = ['services','location','timing','process','pricing'];
   const asksProjects = query => /\b(projets|projects|realisations?|applications|built)\b/.test(query.replace(/\b((types?|kinds?|sortes?|genres?) (de|of) (projets?|projects?)|projects? (can|do) you)\b/g,' '));
   const referencesCurrentProject = query => /\b(ce projet|cet outil|cette application|this project|it|dessus)\b/.test(query) || /^(et |and )?(sa|son|ses|its)\b/.test(query);
   function resolve(question, previous, projects = []) {
     const query = normalize(question);
-    const tech = technologies.filter(t => has(query,t));
+    const topic = rewrites.reduce((value,[pattern,meaning]) => value.replace(pattern,meaning),query).trim();
+    const tech = technologies.filter(t => has(topic,t));
     const named = projects.filter(p => p.aliases.some(alias => has(query,alias))).map(p => p.id);
-    let subjects = Object.entries(aliases).map(([id, words]) => ({id, score: words.reduce((n,w)=>n+(has(query,w)?1:0),id==='pricing'&&asksRates(query)?1:0)})).filter(t=>t.score).sort((a,b)=>b.score-a.score);
+    let subjects = Object.entries(aliases).map(([id, words]) => ({id, score: words.reduce((n,w)=>n+(has(topic,w)?1:0),id==='pricing'&&asksRates(query)?1:0)})).filter(t=>t.score).sort((a,b)=>b.score-a.score);
     if (!tech.length && subjects.some(s=>practical.includes(s.id)) && !asksProjects(query)) subjects = subjects.filter(s=>s.id!=='projects');
     if (named.length) return {ids:named.slice(0,2), tech};
+    if (isPrivate(query)) return {ids:[],tech};
     // A new explicit subject always wins over conversational context.
     if (subjects.length) {
       const ids=subjects.slice(0,2).map(s=>s.id);
@@ -43,14 +80,17 @@
       return {ids,tech};
     }
     if (tech.length) return {ids: previous?.ids.some(id=>id.startsWith('project-')) && /^(et |and |avec |with |utilise|uses|does it)/.test(query) ? previous.ids : ['skills'],tech};
-    if (/\b(age|salaire|salary|marie|naissance|birthday)\b/.test(query)) return {ids:[],tech};
-    if (/^(bonjour|salut|hello|bonsoir|hi|merci|thanks|thank you)\b/.test(query)) return {ids:['greeting'],tech};
+    const phrased = Object.keys(phrasings).find(id => phrasings[id].test(topic));
+    if (phrased) return {ids:[phrased],tech};
+    if (/^(bonjour|salut|slt|coucou|hello|hey|bonsoir|hi|good (morning|afternoon|evening)|ca va|how are you|merci|thanks|thank you)\b/.test(query)) return {ids:['greeting'],tech};
     if (/^(et ensuite|et plus|plus|details|detail|en savoir plus|continue|tell me more|more|and more|explique|explain)( |$)/.test(query) && previous) return {...previous, followup:true};
     if (/\b(role|contribution|lien|demo|link|statut|status)\b/.test(query) && previous?.ids.some(id=>id.startsWith('project-'))) return {...previous,followup:true};
     return {ids:[],tech};
   }
   function facetOf(q){const n=normalize(q);if(/\b(role|contribution)\b/.test(n))return 'role';if(/\b(lien|link|demo)\b/.test(n))return 'link';if(/\b(statut|status|termine|finished)\b/.test(n))return 'status';if(/\b(stack|technologies|technologie|technology)\b/.test(n))return 'tech';return null;}
-  function route(question,previous,projects=[]){const result=resolve(question,previous,projects);const facet=facetOf(question);const query=normalize(question);delete result.facet;if(facet==='tech'&&result.ids[0]==='skills'&&previous?.ids.some(id=>id.startsWith('project-'))&&referencesCurrentProject(query))result.ids=previous.ids;if(result.followup)result.tech=[];if(facet&&result.ids.some(id=>id.startsWith('project-')))result.facet=facet;return result;}
+  // Fait à donner en première ligne : le nombre de projets ou la ville
+  function detailOf(query,id){if(id==='projects'&&/\b(combien|nombre|how many|number of)\b/.test(query))return 'count';if(id==='location'&&!/\b(distance|remote|remotely|teletravail)\b/.test(query))return 'city';return null;}
+  function route(question,previous,projects=[]){const result=resolve(question,previous,projects);const facet=facetOf(question);const query=normalize(question);delete result.facet;if(facet==='tech'&&result.ids[0]==='skills'&&previous?.ids.some(id=>id.startsWith('project-'))&&referencesCurrentProject(query))result.ids=previous.ids;if(result.followup)result.tech=[];if(facet&&result.ids.some(id=>id.startsWith('project-')))result.facet=facet;const detail=detailOf(query,result.ids[0]);delete result.detail;if(detail)result.detail=detail;return result;}
   function supports(tags,technology){const canonical=v=>normalize(v).replace(/\bhtml5\b/g,'html').replace(/\bcss3\b/g,'css');const t=canonical(technology);return tags.some(tag=>canonical(tag)===t || (['ui','ux'].includes(t)&&canonical(tag).split(' ').includes(t)));}
   const engine = {normalize,route,supports};
   if (typeof module !== 'undefined' && module.exports) module.exports=engine;
@@ -93,7 +133,7 @@
       base.actions=[...(p.url?[source(p.url,tr('Voir le projet','Open project'))]:[]),source(p.source,tr('Voir la fiche projet','View project details'))];return base;
     }
     if(options.followup){base.paragraphs=[tr('Je n’ai pas de précisions supplémentaires publiées sur ce sujet. Vous pouvez consulter la rubrique correspondante ou demander à Elijah.','There are no further published details on this topic. You can review the relevant section or ask Elijah.')];base.actions=[source(({profile:'#profil',projects:'#projets',skills:'#savoir-faire',education:'#profil',certificates:'#certifications',languages:'#langues',hobbies:'#offscreen-title'})[id]||'#contact'),contactAction];return base;}
-    if(practical.includes(id)){const el=all('.faq-item')[practical.indexOf(id)];if(el){if(!el.id)el.id='portfolio-faq-'+id;base.paragraphs=[text($('p',el))];base.actions=[source('#'+el.id),contactAction];}return base;}
+    if(practical.includes(id)){const el=all('.faq-item')[practical.indexOf(id)];if(el){if(!el.id)el.id='portfolio-faq-'+id;base.paragraphs=[...(options.detail==='city'?[text($('#contact [data-i18n="contact.city"]'))]:[]),text($('p',el))];base.actions=[source('#'+el.id),contactAction];}return base;}
     switch(id){
       case 'automation':base.title=tr('IA & automatisations','AI & automation');base.paragraphs=[tr('Elijah combine développement, outils IA et automatisations : cadrer le besoin, connecter les outils et vérifier le résultat. Il utilise également Docker pour ses environnements conteneurisés.','Elijah combines development, AI tools and automation: defining needs, connecting tools and checking results. He also uses Docker for containerized environments.'),tr('Ce guide fonctionne localement avec les informations publiées ; il ne fait pas appel à un modèle génératif.','This guide uses published information locally; it does not call a generative model.')];base.actions=[source('#orchestration',tr('Découvrir sa démarche','Explore his approach')),contactAction];break;
       case 'profile':base.paragraphs=[...all('.role-row').map(el=>['h3','.where','.when'].map(s=>text($(s,el))).join(' — ')),...all('#profil p[data-i18n]').slice(0,2).map(text)];base.actions=[source('#parcours'),cvAction];break;
@@ -106,11 +146,12 @@
       case 'projects':{
         const matched=tech.length?projects.filter(p=>tech.every(t=>supports(p.tags,t))):projects;
         base.paragraphs=matched.slice(0,3).map(p=>`${p.title} — ${p.description} (${p.tags.join(', ')})`);
+        if(matched.length&&options.detail==='count')base.paragraphs.unshift(`${tr('Projets présentés','Projects shown')}${tech.length?` (${tech.join(', ')})`:''}${tr(' : ',': ')}${matched.length}`);
         if(!matched.length)base.paragraphs=[tr(`Aucun projet publié ne mentionne ${tech.join(', ')} dans ses technologies. Cela ne permet pas de conclure à son niveau de maîtrise.`,`No published project lists ${tech.join(', ')} among its technologies. This does not establish his proficiency level.`)];
         base.actions=matched.slice(0,3).map(p=>source(p.url||p.source,p.title));base.actions.push(source('#projets',tr('Tous les projets','All projects')));break;}
       case 'availability':base.paragraphs=[text($('#contact [data-i18n="contact.lede"]')),tr('Date de début et durée à confirmer directement avec Elijah.','Confirm the start date and duration directly with Elijah.')];base.actions=[contactAction,cvAction];break;
       case 'cv':base.paragraphs=[tr('Consultez le CV pour retrouver son parcours et ses compétences.','Read the resume for his background and skills.')];base.actions=[cvAction,contactAction];break;
-      case 'contact':base.paragraphs=[text(email),text($('#contact a[href^="tel:"]')),text($('#contact [data-i18n="contact.city"]'))];base.actions=[contactAction,source('#contact',tr('Toutes les coordonnées','All contact details'))];break;
+      case 'contact':base.paragraphs=[text(email),text($('#contact .facts a[href^="tel:"]')),text($('#contact [data-i18n="contact.city"]'))];base.actions=[contactAction,source('#contact',tr('Toutes les coordonnées','All contact details'))];break;
       case 'education':base.paragraphs=[text($('#profil [data-i18n="profile.p1"]'))];base.actions=[source('#profil'),source('#certifications',tr('Voir les certifications','View certificates'))];break;
       case 'certificates':base.paragraphs=all('.cert-row').slice(0,4).map(el=>['.name','.issuer','.year'].map(s=>text($(s,el))).filter(Boolean).join(' — '));base.actions=[source('#certifications',tr('Toutes les certifications','All certificates'))];break;
       case 'languages':base.paragraphs=all('.lang-row').map(el=>text($('.name',el))+' — '+text($('.lvl',el)));base.actions=[source('#langues')];break;

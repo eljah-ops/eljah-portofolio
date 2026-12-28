@@ -18,6 +18,12 @@
 
 # Historique
 
+## Kira comprend mieux les questions simples — 28 décembre 2026
+
+- Téléphone, lieu, études, tarif, nombre de projets : les formes courantes en français et en anglais mènent à la bonne réponse. Les mots ambigus (« numéro 1 », « temps réel », « phone app ») sont corrigés avant la recherche du sujet.
+- Le numéro s’affiche dans la réponse « contact », la ville en tête pour un lieu, le nombre de projets calculé depuis les fiches.
+- VoteNow et Cercle répondent aussi à « vote », « temps réel » et « blockchain » (`data-aliases`).
+
 ## Version anglaise, téléphone et clavier — 25 décembre 2026
 
 - Anglais : le projet Artist et trois formations sont traduits ; « resume » est la seule graphie affichée.
