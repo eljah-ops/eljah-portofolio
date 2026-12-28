@@ -86,7 +86,7 @@ void main(){
   const NEVER = -9; // geste terminé depuis longtemps
   const gaze = { x: 0, y: 0, tx: 0, ty: 0 };
   const smile = { now: 0, want: 0 };
-  let clock = 0, hopAt = NEVER, waveAt = NEVER, frame = 0, last = 0, playing = false, dead = false, quality = 1, slow = 0;
+  let clock = 0, hopAt = NEVER, waveAt = NEVER, frame = 0, last = 0, playing = false, talking = false, dead = false, quality = 1, slow = 0;
   const bump = (t, length) => t < 0 || t > length ? 0 : Math.sin(Math.PI * t / length);
   const busy = () => smile.want || smile.now > .02 || clock - hopAt < 1 || clock - waveAt < 2 || Math.abs(gaze.tx - gaze.x) + Math.abs(gaze.ty - gaze.y) > .02;
 
@@ -100,11 +100,13 @@ void main(){
     const up = bump(hop - .12, .5), squash = .07 * bump(hop, .16) + .08 * bump(hop - .6, .22);
     const waving = Math.min(1, bump(wave, 1.9) * 2.2), breath = still ? 0 : Math.sin(clock * 1.4);
     const lid = still ? 1 : 1 - .94 * bump((clock + 1.2) % 4.7, .17);
+    // Bouche qui parle : deux rythmes mêlés, pour éviter le métronome
+    const mouth = talking && !still ? .12 + .3 * Math.sin(clock * 21) * Math.sin(clock * 8.3) : 0;
     canvas.style.transform = up ? `translateY(${(-9 * up).toFixed(2)}%)` : '';
     gl.uniform2f(uniforms.R, w, h);
     gl.uniform4f(uniforms.H, gaze.x * .62, gaze.y * .34, (still ? 0 : Math.sin(clock * .9) * .025) + waving * .1, breath * .025);
     gl.uniform4f(uniforms.B, gaze.x * .26, -.06 * breath - up * .5, -.06 * breath - up * .5 - waving * (1.95 + .26 * Math.sin(wave * 13)), squash);
-    gl.uniform4f(uniforms.E, gaze.x * .13, -gaze.y * .07, lid, 1 + .3 * smile.now + .15 * waving);
+    gl.uniform4f(uniforms.E, gaze.x * .13, -gaze.y * .07, lid, 1 + .3 * smile.now + .15 * waving + mouth);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   // Appareil lent : on baisse la finesse au lieu de saccader, puis on rend la main au dessin SVG
@@ -153,6 +155,7 @@ void main(){
     },
     look(x, y) { gaze.tx = x; gaze.ty = y; },
     smile(on) { smile.want = on ? 1 : 0; },
+    talk(on) { talking = on; },
     hop() { if (playing) hopAt = clock; },
     wave() { if (playing) waveAt = clock; }
   };
