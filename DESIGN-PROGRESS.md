@@ -95,3 +95,10 @@
 
 - Après deux ou trois questions, la fenêtre du guide défilait elle-même : l'en-tête et la croix sortaient de l'écran. `.chat-scroll` devient le repère de ses textes masqués (`position:relative`).
 - Mieux comprendre les questions simples (téléphone, ville, école) : refusé par QA après deux tours, non publié. Travail gardé sur la branche `claude/kira-comprehension`.
+
+## 28 décembre 2026 — Kira en 3D
+
+- Demande d'Elijah, maquette validée : `kira3d.js` dessine Kira dans un shader WebGL, sans bibliothèque ni image. Même place, même bouton ; matières éclaircies pour rester aussi claires que le dessin en petit.
+- Le dessin SVG s'affiche d'abord et reste la version de secours : pas de WebGL, mouvement réduit, pause, économie de données, contexte perdu, appareil trop lent. L'en-tête du guide le garde toujours.
+- Chargement après la page, au repos. Une seule boucle : 30 images par seconde, 60 en interaction, arrêtée en pause, onglet caché ou dialogue ouvert. En pause, une image fixe.
+- Elle salue avec la première bulle, puis saute avec les suivantes.

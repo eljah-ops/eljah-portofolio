@@ -163,6 +163,7 @@
     toggle.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
     last = 0; schedule();
     syncFlow();
+    syncSolid();
   };
   toggle.addEventListener('click', () => { paused = !paused; store('motion', paused ? 'off' : 'on'); syncMotion(); });
   reduced.addEventListener('change', () => { paused = reduced.matches; syncMotion(); });
@@ -278,12 +279,15 @@
   const look = $('.look', body);
   const gaze = { x: 0, y: 0, tx: 0, ty: 0, frame: 0 };
   let bubbleTimer, quiet = stored('kira') === 'quiet';
+  let solid = null, inSolid = false, asked = false, greeted = false; // version 3D, voir plus bas
   const hush = () => { bubble.hidden = true; clearTimeout(bubbleTimer); };
   function say(text) {
     if (quiet || $('dialog[open]')) return;
     $('.kira-talk', bubble).textContent = text;
     bubble.hidden = false;
     kira.classList.remove('hop'); void kira.offsetWidth; kira.classList.add('hop');
+    if (inSolid) solid[greeted ? 'hop' : 'wave'](); // en 3D, elle salue à la première bulle puis saute aux suivantes
+    greeted = greeted || inSolid;
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(hush, 6500);
   }
@@ -301,8 +305,54 @@
     const dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height * .29, d = Math.hypot(dx, dy) || 1;
     const reach = Math.min(1, d / 160);
     gaze.tx = dx / d * reach * 9; gaze.ty = dy / d * reach * 5;
-    if (!gaze.frame) gaze.frame = requestAnimationFrame(follow);
+    solid?.look(dx / d * reach, dy / d * reach);
+    if (!inSolid && !gaze.frame) gaze.frame = requestAnimationFrame(follow);
   }, { passive: true });
+
+  /* Version 3D : chargée quand la page est au repos, montrée quand sa première image est prête.
+     Sans WebGL, en pause, en mouvement réduit ou en économie de données, le dessin SVG reste. */
+  const calm = () => paused || reduced.matches;
+  const whenIdle = work => window.requestIdleCallback ? requestIdleCallback(work, { timeout: 3000 }) : setTimeout(work, 600);
+  function syncSolid() {
+    if (inSolid) solid.play(!calm() && !$('dialog[open]'));
+    else if (solid) showSolid();
+    else askSolid();
+  }
+  function askSolid() {
+    if (asked || calm() || navigator.connection?.saveData || document.readyState !== 'complete') return;
+    asked = true;
+    whenIdle(() => {
+      if (calm()) { asked = false; return; } // redemandée à la reprise
+      const canvas = document.createElement('canvas');
+      canvas.className = 'kira-canvas'; canvas.setAttribute('aria-hidden', 'true');
+      if (!canvas.getContext('webgl', { antialias: false, depth: false, powerPreference: 'low-power' })) return;
+      const script = document.createElement('script');
+      script.src = 'kira3d.js?v=kira3d-1';
+      script.onload = () => {
+        body.append(canvas);
+        window.kira3d(canvas, {
+          ready(api) { solid = api; showSolid(); },
+          // Contexte perdu, erreur ou appareil trop lent : retour au dessin
+          fail() { solid = null; inSolid = false; kira.classList.remove('solid'); canvas.remove(); }
+        });
+      };
+      document.head.append(script);
+    });
+  }
+  async function showSolid() {
+    await Promise.allSettled($('.kira-art', body).getAnimations().map(hop => hop.finished)); // jamais au milieu d'un saut
+    if (!solid || inSolid || calm()) return;
+    solid.draw(true);
+    kira.classList.add('solid'); inSolid = true;
+    solid.smile(body.matches(':hover'));
+    syncSolid();
+    if (!bubble.hidden && !greeted) { greeted = true; solid.wave(); }
+  }
+  body.addEventListener('pointerenter', () => solid?.smile(true));
+  body.addEventListener('pointerleave', () => solid?.smile(false));
+  new MutationObserver(syncSolid).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  addEventListener('load', askSolid);
+
   const LINES = {
     orchestration: ['Faites défiler\u00a0: la mission avance avec vous.', 'Keep scrolling: the mission moves with you.'],
     projets: ['Un projet vous intrigue\u00a0? Je peux vous en dire plus.', 'Curious about a project? I can tell you more.'],

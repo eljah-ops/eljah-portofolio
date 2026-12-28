@@ -257,7 +257,7 @@ kbd{font:inherit;font-size:14px;border:1px solid currentColor;border-radius:4px;
 .kira-defs{position:absolute}
 .kira{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:flex-end;gap:10px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .kira>*{pointer-events:auto}
-.kira-body{width:88px;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+.kira-body{position:relative;width:88px;transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
 .kira-body:hover{transform:translateY(-5px) scale(1.06)}
 .kira-body:active{transform:scale(.94)}
 .kira-body:focus-visible{outline-color:var(--accent);border-radius:36px;box-shadow:0 0 0 3px #06282e}
@@ -271,6 +271,11 @@ kbd{font:inherit;font-size:14px;border:1px solid currentColor;border-radius:4px;
 .kira-body .head{animation:float 4.5s ease-in-out infinite}
 .kira-body .arm{transform-origin:24px 84px;animation:swing 4.5s ease-in-out infinite}
 .kira.hop .kira-art{animation:hop .7s cubic-bezier(.3,1.5,.5,1)}
+/* Version 3D : posée sur le dessin, qui garde la place et reste la version de secours */
+.kira-canvas{position:absolute;left:-20%;bottom:-8.3%;width:140%;height:116%;pointer-events:none;visibility:hidden}
+.kira.solid .kira-canvas{visibility:visible}
+.kira.solid .kira-art{visibility:hidden}
+.kira.solid .kira-art *{animation:none}
 @keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
 @keyframes float{50%{transform:translateY(-4px)}}
 @keyframes swing{50%{transform:rotate(5deg)}}
