@@ -1,4 +1,4 @@
-/* Le vivant : réseau protégé de l'accueil, démonstration des agents, Kira le compagnon.
+/* Le vivant : bureau 3D de l'accueil, démonstration des agents, Kira le compagnon, bouton de pause.
    Rien ici n'est indispensable : sans script ou en mouvement réduit, la page reste complète. */
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -8,165 +8,117 @@
   const tr = (fr, en) => root.lang === 'en' ? en : fr;
   const stored = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
   const store = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* stockage bloqué */ } };
+  // Les scripts lourds (bureau et Kira en 3D) arrivent après la page, au repos
+  const whenIdle = work => window.requestIdleCallback ? requestIdleCallback(work, { timeout: 3000 }) : setTimeout(work, 600);
+  const loadScript = src => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    Object.assign(script, { src, onload: resolve, onerror: reject });
+    document.head.append(script);
+  });
+  const saveData = () => navigator.connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches;
   let paused = reduced.matches || stored('motion') === 'off';
 
-  /* ---------- Accueil : un poste protégé par trois couches de défense ---------- */
-  const hero = $('.hero');
-  const canvas = $('.field-canvas');
-  const photo = $('.hero-photo');
-  const shieldNote = $('.shield-note p');
-  const attack = $('.shield-note button');
-  const MINT = '#9df5e3', CORAL = '#ff7f61', INK = '#06282e';
-  // Services autorisés et refusés, avec leurs vrais ports
-  const ALLOWED = ['HTTPS 443', 'DNS 53', 'SSH 22'];
-  const DENIED = ['Telnet 23', 'RDP 3389', 'SMB 445', 'FTP 21'];
-  const aim = { on: 0, want: 0, angle: 0, to: 0 };
-  let traffic = [], flashes = [], routes = [], size = {}, visible = true, frame = 0, tint = '', last = 0, clock = 0, nextPacket = .5, raid = null, noteTimer;
-
   const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-  const measure = () => {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    const h = hero.getBoundingClientRect(), f = photo.getBoundingClientRect();
-    canvas.width = Math.round(h.width * ratio); canvas.height = Math.round(h.height * ratio);
-    const narrow = innerWidth <= 800;
-    const r = f.width / 2, x = f.left - h.left + r, y = f.top - h.top + r;
-    const gap = narrow ? 21 : Math.min(38, r * .23);
-    size = { ratio, w: h.width, h: h.height, x, y, r, narrow, rings: [r + gap * .8, r + gap * 1.75, r + gap * 2.7] };
-    // Chaque route : bord de l'écran, équipement réseau, puis la photo
-    const far = size.rings[2] + (narrow ? 20 : 34);
-    routes = (narrow ? [-150, -115, -65, -30, 28, 152] : [-128, -96, -58, -24, 14, 48, 152, 200]).map(degrees => {
-      const a = degrees * Math.PI / 180, cx = Math.cos(a), cy = Math.sin(a);
-      const node = [x + cx * far, y + cy * far], sideways = narrow || Math.abs(cx) > .8;
-      const short = !narrow && cx < -.8 ? node[0] - 34 : cx < 0 ? -12 : size.w + 12;
-      const start = sideways ? [short, node[1]] : [node[0], cy < 0 ? -12 : size.h + 12];
-      const outside = Math.hypot(node[0] - start[0], node[1] - start[1]);
-      return { a, cx, cy, node, start, outside, inside: far - r };
-    });
-    tint = getComputedStyle(root).getPropertyValue('--on-hero').trim();
-  };
-  const place = (route, d) => {
-    if (d < route.outside) { const k = d / route.outside; return [route.start[0] + (route.node[0] - route.start[0]) * k, route.start[1] + (route.node[1] - route.start[1]) * k]; }
-    const k = d - route.outside;
-    return [route.node[0] - route.cx * k, route.node[1] - route.cy * k];
-  };
-  const turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-  const drawHero = t => {
-    const g = canvas.getContext('2d');
-    const { x, y, r, rings, narrow } = size;
-    g.setTransform(size.ratio, 0, 0, size.ratio, 0, 0);
-    g.clearRect(0, 0, size.w, size.h);
-    g.lineCap = 'round';
-    // Routes et équipements
-    g.strokeStyle = tint; g.lineWidth = 1.25; g.globalAlpha = .26;
-    g.beginPath();
-    routes.forEach(({ start, node, cx, cy }) => { g.moveTo(...start); g.lineTo(...node); g.lineTo(x + cx * rings[2], y + cy * rings[2]); });
-    g.stroke();
-    g.globalAlpha = 1;
-    routes.forEach(({ node }) => { g.beginPath(); g.roundRect(node[0] - 5, node[1] - 5, 10, 10, 3); g.fillStyle = '#0a434c'; g.fill(); g.strokeStyle = tint; g.globalAlpha = .7; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1; });
-    // Couche 1, côté photo : accès
-    g.strokeStyle = MINT; g.globalAlpha = .75; g.lineWidth = 2;
-    g.beginPath(); g.arc(x, y, rings[0], 0, 7); g.stroke();
-    // Couche 2 : chiffrement, en tirets qui tournent
-    g.strokeStyle = tint; g.globalAlpha = .5; g.lineWidth = 3; g.setLineDash([2, 9]); g.lineDashOffset = -t * 9;
-    g.beginPath(); g.arc(x, y, rings[1], 0, 7); g.stroke(); g.setLineDash([]);
-    // Couche 3 : pare-feu, ouvert seulement en face des routes
-    const gate = (narrow ? 8 : 11) / rings[2], cuts = routes.map(route => (route.a + Math.PI * 2) % (Math.PI * 2)).sort((a, b) => a - b);
-    g.globalAlpha = .9; g.lineWidth = narrow ? 3 : 4; g.strokeStyle = tint;
-    cuts.forEach((from, i) => { const to = i + 1 < cuts.length ? cuts[i + 1] : cuts[0] + Math.PI * 2; g.beginPath(); g.arc(x, y, rings[2], from + gate, to - gate); g.stroke(); });
-    // Le pare-feu se renforce du côté du curseur
-    if (aim.on > .02) { g.globalAlpha = aim.on; g.strokeStyle = CORAL; g.lineWidth = narrow ? 5 : 7; g.beginPath(); g.arc(x, y, rings[2], aim.angle - .32, aim.angle + .32); g.stroke(); }
-    // Intrusions bloquées
-    flashes.forEach(({ route, label, t: at }) => {
-      const k = (t - at) / 1.5, fade = 1 - ease(k), px = x + route.cx * rings[2], py = y + route.cy * rings[2];
-      g.strokeStyle = CORAL; g.globalAlpha = fade; g.lineWidth = narrow ? 5 : 7;
-      g.beginPath(); g.arc(x, y, rings[2], route.a - .2, route.a + .2); g.stroke();
-      g.lineWidth = 2; g.globalAlpha = fade * .7; g.beginPath(); g.arc(px, py, 8 + 24 * k, 0, 7); g.stroke();
-      if (!label || (!narrow && route.cx < 0 && route.cy > -.7)) return; // jamais sur le texte
-      g.font = `600 ${narrow ? 13 : 14.5}px "IBM Plex Mono", monospace`;
-      const text = `${label} ${tr('bloqué', 'blocked')}`, w = g.measureText(text).width + 18;
-      const lx = Math.max(6, Math.min(size.w - w - 6, route.node[0] + (route.cx < 0 ? -w - 12 : 12))), ly = Math.max(4, route.node[1] - 13);
-      g.globalAlpha = Math.min(1, fade * 1.6); g.fillStyle = CORAL; g.beginPath(); g.roundRect(lx, ly, w, 26, 8); g.fill();
-      g.fillStyle = INK; g.textBaseline = 'middle'; g.fillText(text, lx + 9, ly + 13.5);
-    });
-    g.globalAlpha = 1;
-    // Trafic : blanc à l'arrivée, vert d'eau une fois chiffré, corail s'il est hostile
-    traffic.forEach(({ route, d, bad }) => {
-      const [px, py] = place(route, d), encrypted = d > route.outside + route.inside - (rings[1] - r);
-      g.fillStyle = bad ? CORAL : encrypted ? MINT : '#fff';
-      g.beginPath();
-      if (bad) { g.moveTo(px, py - 7); g.lineTo(px + 6.5, py + 5); g.lineTo(px - 6.5, py + 5); g.closePath(); } else g.arc(px, py, narrow ? 4 : 5, 0, 7);
-      g.fill();
-    });
-  };
-  const sendPacket = (route, bad, label) => traffic.push({ route, bad, label, d: 0 });
-  const tellShield = text => {
-    shieldNote.textContent = text;
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => { shieldNote.textContent = tr('Le trafic sain passe. Le reste est bloqué.', 'Healthy traffic gets through. The rest is blocked.'); }, 5000);
-  };
-  const runTraffic = dt => {
-    nextPacket -= dt;
-    if (nextPacket <= 0 && !raid && routes.length) {
-      const route = routes[Math.floor(Math.random() * routes.length)], bad = Math.random() < .3, names = bad ? DENIED : ALLOWED;
-      if (!traffic.some(p => p.route === route)) sendPacket(route, bad, names[Math.floor(Math.random() * names.length)]);
-      nextPacket = .55 + Math.random() * .6;
-    }
-    traffic = traffic.filter(p => {
-      p.d += dt * (size.narrow ? 120 : 175) * (p.raid ? 1.7 : 1);
-      const { route } = p;
-      if (p.bad && p.d >= route.outside + route.inside - (size.rings[2] - size.r) - 6) {
-        flashes.push({ route, label: p.label, t: clock });
-        if (p.raid && raid && ++raid.done === raid.total) { tellShield(tr(`${raid.total} tentatives, ${raid.total} bloquées. Bien essayé.`, `${raid.total} attempts, ${raid.total} blocked. Nice try.`)); raid = null; attack.disabled = false; }
-        return false;
-      }
-      return p.d < route.outside + route.inside;
-    });
-    flashes = flashes.filter(f => clock - f.t < 1.5);
-    aim.on += (aim.want - aim.on) * .12; aim.angle += turn(aim.to, aim.angle) * .16;
-  };
-  const tick = now => {
-    frame = 0;
-    const dt = Math.min(.05, (now - last) / 1000 || 0);
-    last = now; clock += dt;
-    runTraffic(dt); drawHero(clock);
-    schedule();
-  };
-  const schedule = () => { if (!frame && visible && !paused) frame = requestAnimationFrame(tick); };
-  const paint = () => { measure(); traffic = []; flashes = []; if (raid) { raid = null; attack.disabled = false; } drawHero(clock); schedule(); };
-
-  hero.addEventListener('pointermove', event => {
-    const rect = hero.getBoundingClientRect();
-    const dx = event.clientX - rect.left - size.x, dy = event.clientY - rect.top - size.y;
-    aim.to = Math.atan2(dy, dx); aim.want = Math.hypot(dx, dy) < size.rings[2] * 1.9 ? .95 : 0;
-    if (aim.on < .05) aim.angle = aim.to;
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => { aim.want = 0; });
-  attack.hidden = false;
-  attack.addEventListener('click', () => {
-    const total = routes.length;
-    if (paused) { tellShield(tr(`${total} tentatives, ${total} bloquées. Bien essayé.`, `${total} attempts, ${total} blocked. Nice try.`)); return; }
-    attack.disabled = true;
-    raid = { total, done: 0 }; traffic = [];
-    tellShield(tr('Intrusion en cours…', 'Intrusion under way…'));
-    routes.forEach((route, i) => { sendPacket(route, true, i % 2 ? '' : DENIED[(i / 2) % DENIED.length]); Object.assign(traffic.at(-1), { raid: true, d: Math.max(0, route.outside - 90 - i * 26) }); });
-  });
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; last = 0; schedule(); }).observe(hero);
-  new ResizeObserver(paint).observe(hero);
-  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   /* ---------- Pause des animations ---------- */
   const toggle = $('[data-motion-toggle]');
   const syncMotion = () => {
     root.classList.toggle('still', paused);
-    if (paused && size.r) { traffic = []; flashes = []; raid = null; attack.disabled = false; aim.on = aim.want = 0; drawHero(clock); }
     toggle.hidden = false;
     toggle.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
-    last = 0; schedule();
     syncFlow();
+    syncRoom();
     syncSolid();
   };
   toggle.addEventListener('click', () => { paused = !paused; store('motion', paused ? 'off' : 'on'); syncMotion(); });
   reduced.addEventListener('change', () => { paused = reduced.matches; syncMotion(); });
+
+  /* ---------- Mon bureau : l'image fixe d'abord, la pièce en 3D ensuite ----------
+     Sans WebGL, en économie de données ou après une erreur, l'image reste et la fenêtre garde ses liens. */
+  const card = $('.office');
+  const stage = $('.office-stage', card);
+  const roomCanvas = $('canvas', stage);
+  const tip = $('.office-tip', stage);
+  const officeButton = $('.office-open', card);
+  const office = $('#bureau');
+  const spots = $$('[data-spot]', office);
+  let room = null, named = null, leaving = false; // commandes de bureau.js, objet désigné, départ vers une section
+
+  const syncTip = () => {
+    tip.textContent = named ? named.textContent
+      : !office.open ? tr('Touchez pour explorer', 'Tap to explore')
+      : !room ? tr('Choisissez une section', 'Choose a section')
+      : matchMedia('(pointer: fine)').matches ? tr('Glissez ou ← → pour tourner, touchez un objet', 'Drag or ← → to turn, tap an object')
+      : tr('Glissez pour tourner, touchez un objet', 'Drag to turn, tap an object');
+  };
+  const nameSpot = spot => { named = spot; room?.light(spot ? spot.dataset.spot : null); syncTip(); };
+  function syncRoom() {
+    room?.set({ still: paused, wide: office.open, shown: office.open || !$('dialog[open]') });
+    syncTip();
+  }
+  const openOffice = () => {
+    if ($('dialog[open]')) return;
+    $('.bureau-stage', office).prepend(stage);
+    office.showModal();
+    document.body.classList.add('dialog-open');
+    syncRoom();
+  };
+  officeButton.addEventListener('click', openOffice);
+  stage.addEventListener('click', () => { if (!office.open) openOffice(); });
+  $('.bureau-close', office).addEventListener('click', () => office.close());
+  office.addEventListener('close', () => {
+    card.append(stage);
+    document.body.classList.toggle('dialog-open', Boolean($('dialog[open]'))); // le guide de Kira a pu prendre la suite
+    if (!leaving) officeButton.focus({ preventScroll: true });
+    leaving = false; named = null;
+    syncRoom();
+  });
+  spots.forEach(spot => {
+    ['pointerenter', 'focus'].forEach(type => spot.addEventListener(type, () => nameSpot(spot)));
+    ['pointerleave', 'blur'].forEach(type => spot.addEventListener(type, () => nameSpot(null)));
+    spot.addEventListener('click', event => {
+      leaving = true;
+      office.close();
+      if (!spot.hash) return; // Kira : chatbot.js ouvre le guide
+      event.preventDefault();
+      const section = $(spot.hash), heading = $('h1, h2', section);
+      document.body.classList.remove('dialog-open');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      section.scrollIntoView({ behavior: paused ? 'instant' : 'smooth' });
+    });
+  });
+  // Tourner et zoomer sans la souris
+  const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], '+': 1, '=': 1, '-': -1 };
+  office.addEventListener('keydown', event => {
+    const move = KEYS[event.key];
+    if (!room || !move || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (Array.isArray(move)) room.turn(...move); else room.zoom(move);
+  });
+  $$('[data-zoom]', office).forEach(button => button.addEventListener('click', () => room?.zoom(Number(button.dataset.zoom))));
+  $('.bureau-stage', office).addEventListener('wheel', event => {
+    if (!room || event.ctrlKey) return;
+    event.preventDefault();
+    room.wheel(event);
+  }, { passive: false });
+  officeButton.hidden = false;
+  addEventListener('load', () => {
+    if (saveData()) return;
+    whenIdle(async () => {
+      if (!roomCanvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'low-power' })) return;
+      try {
+        await Promise.all([loadScript('o3d.js?v=nuit-1'), loadScript('bureau.js?v=nuit-1')]);
+      } catch { return; } // script non reçu : l'image reste
+      window.bureau3d(roomCanvas, {
+        ready(api) { room = api; stage.classList.add('ready'); syncRoom(); },
+        // Erreur ou contexte perdu : retour à l'image
+        fail() { room = null; stage.classList.remove('ready'); syncTip(); },
+        point(id) { named = spots.find(spot => spot.dataset.spot === id) || null; syncTip(); },
+        choose(id) { spots.find(spot => spot.dataset.spot === id).click(); }
+      });
+    });
+  });
 
   /* ---------- Démonstration des agents : le défilement fait avancer l'exécution ---------- */
   const flow = $('.flow');
@@ -359,31 +311,27 @@
   /* Version 3D : chargée quand la page est au repos, montrée quand sa première image est prête.
      Sans WebGL, en pause, en mouvement réduit ou en économie de données, le dessin SVG reste. */
   const calm = () => paused || reduced.matches;
-  const whenIdle = work => window.requestIdleCallback ? requestIdleCallback(work, { timeout: 3000 }) : setTimeout(work, 600);
   function syncSolid() {
     if (inSolid) solid.play(!calm() && !$('dialog[open]'));
     else if (solid) showSolid();
     else askSolid();
   }
   function askSolid() {
-    if (asked || calm() || navigator.connection?.saveData || document.readyState !== 'complete') return;
+    if (asked || calm() || saveData() || document.readyState !== 'complete') return;
     asked = true;
     whenIdle(() => {
       if (calm()) { asked = false; return; } // redemandée à la reprise
       const canvas = document.createElement('canvas');
       canvas.className = 'kira-canvas'; canvas.setAttribute('aria-hidden', 'true');
       if (!canvas.getContext('webgl', { antialias: false, depth: false, powerPreference: 'low-power' })) return;
-      const script = document.createElement('script');
-      script.src = 'kira3d.js?v=kira3d-2';
-      script.onload = () => {
+      loadScript('kira3d.js?v=nuit-1').then(() => {
         body.append(canvas);
         window.kira3d(canvas, {
           ready(api) { solid = api; showSolid(); },
           // Contexte perdu, erreur ou appareil trop lent : retour au dessin
           fail() { solid = null; inSolid = false; kira.classList.remove('solid'); canvas.remove(); }
         });
-      };
-      document.head.append(script);
+      }, () => { /* script non reçu : le dessin reste */ });
     });
   }
   async function showSolid() {
@@ -398,7 +346,7 @@
   }
   body.addEventListener('pointerenter', () => solid?.smile(true));
   body.addEventListener('pointerleave', () => solid?.smile(false));
-  new MutationObserver(() => { if ($('dialog[open]')) endSpeech(); syncSolid(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  new MutationObserver(() => { if ($('dialog[open]')) endSpeech(); syncRoom(); syncSolid(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   addEventListener('load', askSolid);
 
   const LINES = {
@@ -427,5 +375,5 @@
   }, { passive: true });
 
   document.addEventListener('portfolio-language', () => { syncMotion(); hush(); });
-  syncMotion(); paint();
+  syncMotion();
 })();

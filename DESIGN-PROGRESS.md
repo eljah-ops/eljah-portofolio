@@ -1,7 +1,27 @@
 # Progression — portfolio
 
-## Direction actuelle — « Du code jusqu’au câble » — 25 décembre 2026
+## Direction actuelle — « Bleu nuit » — 30 décembre 2026
 
+- Demande d’Elijah, maquette validée. Palette bleu nuit et bleu ciel, inspirée d’un autre portfolio : idées seulement, aucun code repris. Elle remplace la sarcelle et le corail ; l’ancien refus du bleu ne s’applique plus.
+- Couleurs : jetons en tête de `styles.css`, deux thèmes. Sombre : fond `#0e1526`, texte `#f1f5f9`, accent `#38bdf8`. Clair : fond `#f6f9ff`, texte `#0e1526`, accent `#0279b8`. `--control` borde les boutons et les champs (3:1 au moins). Les scènes du bureau restent de nuit dans les deux thèmes.
+- Accueil : bureau en 3D à droite du titre. Elijah y est une photo détourée (`assets/bureau/elijah.webp`) qui salue ; seul l’avant-bras bouge. Ne pas modifier son visage. Le bouclier et ses trois couches sont retirés. La photo ronde est dans « À propos ».
+- Grande vue du bureau : tourner (glisser, flèches), zoomer (deux doigts, molette, boutons, + et −), toucher un objet pour aller à sa section. Les mêmes liens sont écrits en bas de la fenêtre.
+- Image fixe `assets/bureau/bureau.webp` : affichée d’abord, avec le même cadrage que la première image 3D. Elle reste sans WebGL, sans JavaScript, en économie de données, après une erreur ou un contexte perdu ; la fenêtre garde alors l’image et les liens. À refaire si la pièce ou la caméra de la carte change.
+- Fond : points reliés (`fond.js`), sur les deux pages. L’opacité de `.fond` est plafonnée à 0,3 pour garder 4,5:1 sous les textes. Ne pas la monter sans refaire les mesures.
+- Mouvement : la classe `still` sur `<html>` (bouton « Mettre en pause » ou `prefers-reduced-motion`) arrête la pièce, la main et le fond. Tout s’arrête aussi hors écran, onglet caché ou sous une autre fenêtre. Grande vue ouverte : Kira 3D et le fond s’arrêtent.
+- Chargement : `motion.js` appelle `o3d.js`, `bureau.js` et la photo détourée après la page, au repos, comme `kira3d.js`.
+- Barre : flottante, arrondie, repère glissant sur la section lue. Compétences : quatre panneaux compacts, vrais logos (`assets/tech`), nombre de projets calculé depuis les étiquettes.
+- Tailles : titre d’accueil 58 px au plus, titres de section 44 px, texte 16 px (valeurs déclarées, affichées à 92 %). Ne pas regonfler.
+- Police : IBM Plex Mono locale, graisses 400 et 600. Logo : le « E » en câble, aux couleurs bleu nuit ; `favicon.ico` et `logo-180.png` sont tirés de `logo.svg`.
+- Kira, la démonstration des agents, les projets et le guide sans modèle : inchangés.
+- Fichiers : `index.html` (français), `site.js` (anglais, thème, projets, navigation), `motion.js` (bureau, démonstration, Kira, pause), `o3d.js` (moteur WebGL), `bureau.js` (pièce), `fond.js`, `kira3d.js`, `chatbot.js`, `styles.css` ; `cercle.html`, `cas.js`, `cas.css` pour l’étude de cas.
+- À revoir par Elijah : l’image de partage (`assets/profile/partage.jpg`) garde l’ancienne identité.
+
+# Historique
+
+## Ancienne direction — « Du code jusqu’au câble » — du 25 au 30 décembre 2026
+
+- Remplacée le 30 décembre 2026 par « Bleu nuit ». Palette, accueil au bouclier et fond ci-dessous ne s’appliquent plus.
 - Idée : un câble réseau T568B relie tout. Bleu canard (accueil, contact, texte), corail (actions, gaine du câble), vert d’eau très clair (orchestration), et les quatre paires orange, verte, bleue et brune pour ranger les compétences. Remplace le fond étoilé violet adapté d’Abhishekworks et la direction ivoire/cuivre : ne pas y revenir. La première palette jaune, marine et cobalt a été refusée par Elijah.
 - Accueil depuis le 25 décembre 2026 : les fils et paires torsadées sont retirés à la demande d’Elijah (trop gros, trop chargé). La photo est un poste protégé par trois couches (pare-feu, chiffrement, accès) ; le trafic sain passe, les intrusions sont bloquées. Titre : « J’orchestre l’IA, du code au réseau ». Une seule idée, des traits fins : ne pas recharger.
 - Barre : flottante, arrondie, repère glissant sur la section lue. Compétences : quatre panneaux compacts (icônes de 20 px à côté du nom, réduites deux fois à la demande d’Elijah), vrais logos (`assets/tech`), nombre de projets calculé depuis les étiquettes des projets.
@@ -15,8 +35,6 @@
 - Fichiers : `index.html` (contenu français), `site.js` (anglais, thème, projets, navigation), `motion.js`, `chatbot.js`, une seule feuille `styles.css`. `tools/make-cable.py` régénère le câble statique et les paires.
 - Projets ajoutés depuis GitHub : Équipe d’agents Artist, Cercle, site de l’école Al Hidaya, Face Studio, calculateur de moyenne. Textes tirés des README, statuts compris.
 - Le guide répond toujours avec des réponses prédéfinies ; aucun modèle n’est appelé.
-
-# Historique
 
 ## Version anglaise, téléphone et clavier — 25 décembre 2026
 

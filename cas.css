@@ -2,8 +2,8 @@
 .case .topbar{padding-right:8px}
 .case-tools{display:flex;align-items:center;gap:10px}
 .back{display:flex;align-items:center;min-height:44px;padding-inline:14px;border-radius:13px;font-size:15.5px;font-weight:600;text-decoration:none}
-.back:hover{background:#ffffff1f}
-.case-hero{padding-block:calc(var(--bar) + clamp(36px,5vw,76px)) clamp(40px,5vw,72px)}
+.back:hover{background:var(--veil)}
+.case-hero{position:relative;padding-block:calc(var(--bar) + clamp(36px,5vw,76px)) clamp(40px,5vw,72px)}
 .case-hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px clamp(32px,6vw,96px);align-items:end}
 .case-kind{margin-bottom:12px;font-weight:600}
 .case-hero h1{font-size:clamp(30px,3.9vw,56px);line-height:1.03;text-wrap:balance}
@@ -33,11 +33,11 @@
 .ring text{text-anchor:middle;font-weight:600;font-size:24px;fill:#fff}
 .orbit{fill:none;stroke:var(--wire-off);stroke-width:2.5;stroke-dasharray:3 9;stroke-linecap:round}
 .pot{fill:var(--accent);transition:r .4s}
-.ring .sum{font-size:30px;fill:#06282e}.ring .unit{font-size:14px;fill:#06282e}
-[data-member] circle{fill:#0a434c;stroke:var(--wire-off);stroke-width:3;transition:fill .3s,stroke .3s}
+.ring .sum{font-size:30px;fill:var(--on-accent)}.ring .unit{font-size:14px;fill:var(--on-accent)}
+[data-member] circle{fill:#16315f;stroke:var(--wire-off);stroke-width:3;transition:fill .3s,stroke .3s}
 .lines path{fill:none;stroke:var(--link);stroke-width:5;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset .6s,stroke .3s}
 .ring[data-pay~=a] [data-line=a],.ring[data-pay~=b] [data-line=b],.ring[data-pay~=c] [data-line=c]{stroke-dashoffset:0}
-.ring[data-fault=late] [data-member=c] circle{fill:#a83219;stroke:var(--accent)}
+.ring[data-fault=late] [data-member=c] circle{fill:#b4233c;stroke:var(--accent)}
 .ring[data-fault=late] [data-line=c]{stroke:var(--accent);stroke-dasharray:2 11;stroke-dashoffset:0}
 .ring[data-fault=covered] [data-member=c] circle{stroke:var(--accent);stroke-width:5}
 .ring[data-fault=covered] [data-line=c]{stroke:var(--accent)}
