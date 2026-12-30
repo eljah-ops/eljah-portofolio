@@ -12,11 +12,28 @@
   const theme = $('#theme-toggle');
   const dark = () => root.dataset.theme === 'dark';
   const refreshTheme = () => {
-    $('meta[name="theme-color"]').content = dark() ? '#06323a' : '#0a434c';
+    $('meta[name="theme-color"]').content = dark() ? '#0e1526' : '#f6f9ff';
     $('#theme-toggle span').textContent = dark() ? tr('Jour', 'Light') : tr('Nuit', 'Dark');
     theme.setAttribute('aria-label', dark() ? tr('Jour : activer le thème clair', 'Light: use light theme') : tr('Nuit : activer le thème sombre', 'Dark: use dark theme'));
   };
   theme.addEventListener('click', () => { root.dataset.theme = dark() ? 'light' : 'dark'; save('portfolio-theme', root.dataset.theme); refreshTheme(); });
+
+  /* Pause du fond animé : même réglage que sur l'accueil, gardé pour la visite */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = $('[data-motion-toggle]');
+  let paused = reduced.matches;
+  try { paused = paused || sessionStorage.getItem('motion') === 'off'; } catch { /* stockage bloqué */ }
+  const syncMotion = () => {
+    root.classList.toggle('still', paused);
+    motion.textContent = paused ? tr('Animer le fond', 'Play motion') : tr('Mettre en pause', 'Pause motion');
+  };
+  motion.addEventListener('click', () => {
+    paused = !paused;
+    try { sessionStorage.setItem('motion', paused ? 'off' : 'on'); } catch { /* stockage bloqué */ }
+    syncMotion();
+  });
+  reduced.addEventListener('change', () => { paused = reduced.matches; syncMotion(); });
+  motion.hidden = false;
 
   /* Cycle pas à pas */
   const ring = $('#ring'), steps = $$('.play-steps li'), previous = $('#play-prev'), next = $('#play-next');
@@ -48,6 +65,7 @@
     document.title = lang === 'en' ? 'Cercle, a case study — Elijah Ismael Diallo' : titleFr;
     $$('.lang-toggle button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
     refreshTheme();
+    syncMotion();
     show(false);
   };
   $$('.lang-toggle button').forEach(button => button.addEventListener('click', () => { save('portfolio-language', button.dataset.lang); setLanguage(button.dataset.lang); }));

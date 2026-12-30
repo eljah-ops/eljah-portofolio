@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Elijah Ismael Diallo — Développeur Full Stack &amp; IA à Dakar</title>
   <meta name="description" content="Elijah Ismael Diallo, développeur Full Stack et administrateur réseau à Dakar. Équipe d’agents IA, applications web, contrat intelligent : ses projets, son code et son parcours.">
-  <meta name="theme-color" content="#0a434c">
+  <meta name="theme-color" content="#f6f9ff">
   <meta name="author" content="Elijah Ismael Diallo">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://elijahdev.me/">
@@ -60,13 +60,14 @@
   }
 }
   </script>
-  <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
+  <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (document.documentElement.dataset.theme === 'dark') document.querySelector('[name=theme-color]').content = '#0e1526'; } catch {}</script>
   <link rel="preload" href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/IBMPlexMono-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=kira3d-2">
+  <link rel="stylesheet" href="styles.css?v=nuit-1">
 </head>
 
 <body>
+  <canvas class="fond" aria-hidden="true"></canvas>
   <a class="skip-link" href="#contenu" data-i18n="nav.skip">Aller au contenu</a>
 
   <header class="topbar">
@@ -89,7 +90,6 @@
 
   <main id="contenu">
     <section class="hero" id="accueil">
-      <canvas class="field-canvas" aria-hidden="true"></canvas>
       <div class="wrap hero-grid">
         <div class="hero-text">
           <h1><span class="hero-name">Elijah Ismael Diallo</span> <span class="hero-line" data-i18n="hero.line">J’orchestre l’IA, du code au réseau</span></h1>
@@ -101,11 +101,12 @@
           </div>
           <p class="hero-tagline" data-i18n="hero.tagline">Ouvert aux stages, alternances et missions freelance, à Dakar ou à distance.</p>
         </div>
-        <div class="shield">
-          <img class="hero-photo" src="assets/profile/elijah-diallo-560.webp" srcset="assets/profile/elijah-diallo-560.webp 560w, assets/profile/elijah-diallo.webp 1000w" sizes="(max-width:800px) 230px, 330px" alt="Portrait d’Elijah Ismael Diallo" data-en-alt="Portrait of Elijah Ismael Diallo" width="1000" height="1000" fetchpriority="high">
-          <div class="shield-note">
-            <p data-i18n="shield.note" aria-live="polite">Le trafic sain passe. Le reste est bloqué.</p>
-            <button type="button" hidden data-i18n="shield.try">Tenter une intrusion</button>
+        <div class="office">
+          <button type="button" class="office-open" hidden aria-haspopup="dialog" aria-label="Explorer mon bureau" data-en-label="Explore my office"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+          <div class="office-stage">
+            <img src="assets/bureau/bureau.webp" srcset="assets/bureau/bureau-640.webp 640w, assets/bureau/bureau.webp 1000w" sizes="(max-width:800px) calc(100vw - 40px), 487px" alt="Elijah salue dans son bureau, la nuit : table et écrans, fenêtre sur la mer, attestations au mur et Kira qui flotte à côté de lui" data-en-alt="Elijah waving in his office at night: desk and screens, a window on the sea, certificates on the wall and Kira floating beside him" width="1000" height="1060">
+            <canvas aria-hidden="true"></canvas>
+            <p class="office-tip" id="office-tip" aria-hidden="true"></p>
           </div>
         </div>
       </div>
@@ -293,7 +294,7 @@
 
     <section id="profil">
       <div class="wrap split">
-        <h2 class="quote" data-i18n="profile.title">J’aime comprendre un système de bout en bout.</h2>
+        <h2 data-i18n="profile.title">J’aime comprendre un système de bout en bout.</h2>
         <div class="prose">
           <p data-i18n="profile.p1">Étudiant en <strong>Génie Logiciel et Administration Réseau à l'ESTM</strong>, je conçois des applications web modernes, sécurisées et performantes, tout en gérant des infrastructures réseau fiables.</p>
           <p data-i18n="profile.p2">À l'aise dans les environnements <strong>Linux</strong> et les architectures <strong>Cisco</strong>, j'intègre volontiers les outils d'automatisation et les bases de données SQL dans mes projets. Je suis ouvert aux collaborations remote, missions freelance, stages et alternances.</p>
@@ -445,13 +446,30 @@
   </footer>
 
   <!-- Dégradés de Kira, partagés avec le guide : hors de l’aside, qui peut être masqué -->
-  <svg class="kira-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="kira-shell" x2="0" y2="1"><stop stop-color="#eceff8"/><stop offset=".5" stop-color="#dfe4f0"/><stop offset="1" stop-color="#a3aabb"/></linearGradient><linearGradient id="kira-side"><stop stop-color="#e3e7f1"/><stop offset="1" stop-color="#9da4b5"/></linearGradient><linearGradient id="kira-neck" x2="0" y2="1"><stop stop-color="#868d9e"/><stop offset="1" stop-color="#c6cbd7"/></linearGradient><radialGradient id="kira-visor"><stop stop-color="#1c4b68"/><stop offset="1" stop-color="#051722"/></radialGradient><radialGradient id="kira-glow"><stop stop-color="#8af6ff"/><stop offset="1" stop-color="#45d6ea"/></radialGradient><radialGradient id="kira-floor"><stop stop-color="#02161a" stop-opacity=".4"/><stop offset="1" stop-color="#02161a" stop-opacity="0"/></radialGradient></defs></svg>
+  <svg class="kira-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="kira-shell" x2="0" y2="1"><stop stop-color="#eceff8"/><stop offset=".5" stop-color="#dfe4f0"/><stop offset="1" stop-color="#a3aabb"/></linearGradient><linearGradient id="kira-side"><stop stop-color="#e3e7f1"/><stop offset="1" stop-color="#9da4b5"/></linearGradient><linearGradient id="kira-neck" x2="0" y2="1"><stop stop-color="#868d9e"/><stop offset="1" stop-color="#c6cbd7"/></linearGradient><radialGradient id="kira-visor"><stop stop-color="#1c4b68"/><stop offset="1" stop-color="#051722"/></radialGradient><radialGradient id="kira-glow"><stop stop-color="#8af6ff"/><stop offset="1" stop-color="#45d6ea"/></radialGradient><radialGradient id="kira-floor"><stop stop-color="#0a1020" stop-opacity=".4"/><stop offset="1" stop-color="#0a1020" stop-opacity="0"/></radialGradient></defs></svg>
   <aside class="kira" hidden aria-label="Kira">
     <div class="kira-says" hidden><button type="button" class="kira-talk" data-open-guide></button><button type="button" class="kira-listen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="m16 9.5 5 5m0-5-5 5"/></svg><span></span></button><button type="button" class="kira-hush" aria-label="Masquer les messages de Kira" data-en-label="Hide Kira’s messages"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
     <button type="button" class="kira-body" data-open-guide aria-label="Kira, le guide du portfolio : poser une question" data-en-label="Kira, the portfolio guide: ask a question">
       <svg class="kira-art" viewBox="0 0 120 148" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><ellipse cx="60" cy="144" rx="20" ry="3.5" fill="url(#kira-floor)"/><g class="line"><path class="arm" d="M36 80C18 73 6 95 1.2 113c-2 10 3 17 9.5 17s8.5-5 9.5-11q1.5-9 5.8-17Z" fill="url(#kira-side)"/><g transform="matrix(-1 0 0 1 120 0)"><path class="arm" d="M36 80C18 73 6 95 1.2 113c-2 10 3 17 9.5 17s8.5-5 9.5-11q1.5-9 5.8-17Z" fill="url(#kira-side)"/></g><path d="M60 70c24 0 37 9 37 25 0 24-17 41-37 41S23 119 23 95c0-16 13-25 37-25Z" fill="url(#kira-shell)"/></g><path d="M84 74c9 4 13 11 13 21 0 24-17 41-36 41 24-9 32-37 23-62Z" fill="#7f889c" opacity=".18"/><path class="panel" d="M24.5 104.5q9 4 18 5v5q17.5 3 35 0v-5q9-1 18-5"/><path d="M29 101c-3-10 1-19 8-21 6-1 6 3 3 6-4 4-5 9-6 14s-4 4-5 1Z" fill="#fff" opacity=".85"/><path d="M45 64h30v11q-4 8-15 8t-15-8Z" fill="url(#kira-neck)"/><g class="head"><g class="line"><path d="M44 12c0-7 6-10 16-10s16 3 16 10Z" fill="url(#kira-shell)"/><rect x="7" y="28" width="20" height="24" rx="9" fill="url(#kira-side)"/><rect x="93" y="28" width="20" height="24" rx="9" fill="url(#kira-side)"/><path d="M60 8c26 0 45 5 45 25v15c0 18-19 23-45 23s-45-5-45-23V33C15 13 34 8 60 8Z" fill="url(#kira-shell)"/></g><path d="M20 25c2-6 8-9 16-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M60 18.5c24 0 39.5 4 39.5 17V48c0 15-15.5 19-39.5 19s-39.5-4-39.5-19V35.5c0-13 15.5-17 39.5-17Z" fill="url(#kira-visor)"/><g class="look" fill="url(#kira-glow)"><g class="eyes"><path d="M34 44c0-5 3-8 7-8s7 3 7 8c0 1.5-1 1.7-2.5 1.4q-4.5-.9-9 0C35 45.7 34 45.5 34 44Z"/><path d="M72 44c0-5 3-8 7-8s7 3 7 8c0 1.5-1 1.7-2.5 1.4q-4.5-.9-9 0C73 45.7 72 45.5 72 44Z"/></g><path class="mouth" d="M55 52h10q1.5 0 1.3 1.5c-.8 7-11.8 7-12.6 0Q53.5 52 55 52Z"/></g></g></svg>
     </button>
   </aside>
+
+  <dialog id="bureau" aria-labelledby="bureau-title" aria-describedby="office-tip">
+    <div class="bureau-head"><h2 id="bureau-title" data-i18n="office.title">Explorez mon bureau</h2><button type="button" class="bureau-close" aria-label="Fermer" data-en-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <!-- motion.js place ici la scène de l’accueil, avant les boutons -->
+    <div class="bureau-stage">
+      <div class="bureau-zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="1" aria-label="Zoomer" data-en-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-zoom="-1" aria-label="Dézoomer" data-en-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+    </div>
+    <div class="bureau-links" role="group" aria-label="Aller à une section" data-en-label="Go to a section">
+      <a href="#profil" data-spot="profil" data-i18n="office.profile">Elijah → À propos</a>
+      <a href="#projets" data-spot="projets" data-i18n="office.projects">Écrans → Projets</a>
+      <a href="#orchestration" data-spot="agents" data-i18n="office.agents">Tableau → Équipe d’agents</a>
+      <a href="#savoir-faire" data-spot="competences" data-i18n="office.skills">Baie réseau → Compétences</a>
+      <a href="#parcours" data-spot="parcours" data-i18n="office.path">Attestations → Parcours</a>
+      <a href="#contact" data-spot="contact" data-i18n="office.contact">Téléphone → Contact</a>
+      <button type="button" data-spot="kira" data-open-guide data-i18n="office.kira">Kira → Poser une question</button>
+    </div>
+  </dialog>
 
   <dialog id="project-preview" aria-labelledby="preview-title">
     <div class="dialog-bar"><p id="preview-position" aria-live="polite" aria-atomic="true"></p><button type="button" id="preview-close" data-i18n="preview.close" autofocus>Fermer</button></div>
@@ -477,8 +495,9 @@
     <p id="quick-nav-count" class="sr-only" aria-live="polite"></p>
   </dialog>
 
-  <script src="site.js?v=en-1" defer></script>
-  <script src="motion.js?v=kira3d-2" defer></script>
+  <script src="site.js?v=nuit-1" defer></script>
+  <script src="motion.js?v=nuit-1" defer></script>
+  <script src="fond.js?v=nuit-1" defer></script>
   <script src="chatbot.js?v=en-1" defer></script>
 </body>
 

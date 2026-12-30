@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cercle, étude de cas — Elijah Ismael Diallo</title>
   <meta name="description" content="Comment quatre agents IA, sous supervision humaine, ont construit une tontine sans trésorier sur le réseau de test Stellar : rôle, choix, refus et limites.">
-  <meta name="theme-color" content="#0a434c">
+  <meta name="theme-color" content="#f6f9ff">
   <link rel="canonical" href="https://elijahdev.me/cercle.html">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://elijahdev.me/cercle.html">
@@ -17,14 +17,15 @@
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg">
   <link rel="apple-touch-icon" href="assets/logo/logo-180.png">
-  <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
+  <script>try { const t = localStorage.getItem('portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(t) ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; if (document.documentElement.dataset.theme === 'dark') document.querySelector('[name=theme-color]').content = '#0e1526'; } catch {}</script>
   <link rel="preload" href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/IBMPlexMono-SemiBold-Latin1.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=kira3d-2">
-  <link rel="stylesheet" href="cas.css?v=plex-1">
+  <link rel="stylesheet" href="styles.css?v=nuit-1">
+  <link rel="stylesheet" href="cas.css?v=nuit-1">
 </head>
 
 <body class="case">
+  <canvas class="fond" aria-hidden="true"></canvas>
   <a class="skip-link" href="#contenu" data-en="Skip to content">Aller au contenu</a>
   <header class="topbar">
     <a class="brand" href="./"><img src="assets/logo/logo.svg" alt="" width="36" height="36">Elijah Diallo</a>
@@ -50,6 +51,7 @@
           <div><dt data-en="Status">Statut</dt><dd data-en="Test network prototype">Prototype sur réseau de test</dd></div>
         </dl>
       </div>
+      <button class="motion-toggle" type="button" hidden data-motion-toggle></button>
     </section>
 
     <section class="wrap case-row">
@@ -149,7 +151,8 @@
       </div>
     </section>
   </main>
-  <script src="cas.js?v=plex-1" defer></script>
+  <script src="cas.js?v=nuit-1" defer></script>
+  <script src="fond.js?v=nuit-1" defer></script>
 </body>
 
 </html>

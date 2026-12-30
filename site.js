@@ -69,8 +69,6 @@
     "filter.web": "Web development",
     "hero.cv": "Download the resume",
     "hero.lede": "I design web applications and teams of AI agents that take over repetitive tasks. I also run networks and keep them secure.",
-    "shield.note": "Healthy traffic gets through. The rest is blocked.",
-    "shield.try": "Attempt an intrusion",
     "hero.line": "I orchestrate AI, from code to network",
     "hero.role": "Full Stack developer and network administrator, in Dakar",
     "hero.tagline": "Open to internships, apprenticeships and freelance work, in Dakar or remotely.",
@@ -115,6 +113,14 @@
     "journey.bt.when": "Previous training",
     "journey.bt.role": "Technician’s Diploma in Electrical Engineering",
     "journey.estm.role": "Student in Software Engineering and Network Administration",
+    "office.title": "Explore my office",
+    "office.profile": "Elijah → About",
+    "office.projects": "Screens → Projects",
+    "office.agents": "Board → Agent team",
+    "office.skills": "Network rack → Skills",
+    "office.path": "Certificates → Background",
+    "office.contact": "Phone → Contact",
+    "office.kira": "Kira → Ask a question",
     "parcours.credly": "View my Credly profile ↗",
     "parcours.label": "Certifications and training. Underlined titles open the certificate.",
     "parcours.title": "Keep learning",
@@ -197,7 +203,7 @@
   const themeToggle = $('#theme-toggle');
   const isDark = () => root.dataset.theme === 'dark';
   const refreshTheme = () => {
-    $('meta[name="theme-color"]').content = isDark() ? '#06323a' : '#0a434c';
+    $('meta[name="theme-color"]').content = isDark() ? '#0e1526' : '#f6f9ff';
     $('span', themeToggle).textContent = isDark() ? tr('Jour', 'Light') : tr('Nuit', 'Dark');
     themeToggle.setAttribute('aria-label', isDark() ? tr('Jour : activer le thème clair', 'Light: use light theme') : tr('Nuit : activer le thème sombre', 'Dark: use dark theme'));
   };

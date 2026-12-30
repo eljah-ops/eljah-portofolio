@@ -47,7 +47,7 @@ void main(){
   for(int i=0;i<72;i++){r=map(ro+rd*t);if(r.x<.0012){m=r.y;break;}near=min(near,r.x);t+=r.x*.92;if(t>11.6)break;}
   // Ombre au sol
   vec2 s=(u-vec2(0.,-.785))/vec2(.3-.08*H.w,.034);float sh=.36*exp(-dot(s,s)*1.1);
-  vec4 bg=vec4(vec3(.01,.09,.1)*sh,sh);
+  vec4 bg=vec4(vec3(.02,.05,.12)*sh,sh);
   float cover=1.;
   if(m<.5){if(near>px){gl_FragColor=bg;return;}cover=1.-near/px;t=7.6;for(int i=0;i<72;i++){r=map(ro+rd*t);if(r.x<px*1.05)break;t+=r.x*.92;if(t>11.6)break;}m=r.y;}
   vec3 p=ro+rd*t,n=nor(p),l=normalize(vec3(-.5,.85,.75)),v=-rd;
