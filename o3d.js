@@ -36,8 +36,7 @@ window.O3D = (() => {
       m[13] = py - m[1] * px - m[5] * py - m[9] * pz;
       m[14] = pz - m[2] * px - m[6] * py - m[10] * pz;
       return new Float32Array(m);
-    },
-    apply: (m, p) => [0, 1, 2].map(i => m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i])
+    }
   };
 
   /* ---------- Lot : plusieurs formes fusionnées en un seul dessin ---------- */
@@ -47,11 +46,15 @@ window.O3D = (() => {
     /* at, rx, ry, rz, scale : placement · color, rough : matière · glow : lueur propre
        blink : numéro de voyant clignotant, 0 pour fixe · uv : zone de l'image des écrans */
     add(shape, { at = [0, 0, 0], rx = 0, ry = 0, rz = 0, scale = [1, 1, 1], color = '#ffffff', rough = .7, glow = 0, blink = 0, uv = null } = {}) {
-      const m = Mat.turn([0, 0, 0], rx, ry, rz), tint = linear(color), first = this.count;
-      for (let j = 0; j < shape.p.length; j += 3) {
-        const p = Mat.apply(m, scale.map((s, k) => shape.p[j + k] * s));
-        const n = unit(Mat.apply(m, scale.map((s, k) => shape.n[j + k] / s)));
-        this.vertices.push(p[0] + at[0], p[1] + at[1], p[2] + at[2], ...n, ...tint, rough, glow, blink);
+      const m = Mat.turn([0, 0, 0], rx, ry, rz), [r, g, b] = linear(color), first = this.count, { p, n } = shape;
+      // Des milliers de points : calcul écrit en clair, sans tableau intermédiaire
+      for (let j = 0; j < p.length; j += 3) {
+        const x = p[j] * scale[0], y = p[j + 1] * scale[1], z = p[j + 2] * scale[2];
+        const u = n[j] / scale[0], v = n[j + 1] / scale[1], w = n[j + 2] / scale[2], size = Math.hypot(u, v, w) || 1;
+        this.vertices.push(
+          m[0] * x + m[4] * y + m[8] * z + at[0], m[1] * x + m[5] * y + m[9] * z + at[1], m[2] * x + m[6] * y + m[10] * z + at[2],
+          (m[0] * u + m[4] * v + m[8] * w) / size, (m[1] * u + m[5] * v + m[9] * w) / size, (m[2] * u + m[6] * v + m[10] * w) / size,
+          r, g, b, rough, glow, blink);
         const q = j / 3 * 2;
         if (uv) this.uvs.push(uv[0] + shape.uv[q] * uv[2], uv[1] + shape.uv[q + 1] * uv[3]);
         else this.uvs.push(-1, -1);
@@ -63,7 +66,9 @@ window.O3D = (() => {
   }
 
   /* ---------- Formes : p positions, n normales, i triangles ---------- */
-  const box = (x, y, z, radius = .01) => { // pavé aux arêtes adoucies
+  // Une forme déjà calculée est réutilisée : touches, prises et voyants sont tous pareils
+  const keep = make => { const known = new Map(); return (...size) => { const key = size.join(); if (!known.has(key)) known.set(key, make(...size)); return known.get(key); }; };
+  const box = keep((x, y, z, radius = .01) => { // pavé aux arêtes adoucies
     const p = [], n = [], i = [], half = [x / 2, y / 2, z / 2], r = Math.min(radius, ...half);
     let first = 0;
     for (let axis = 0; axis < 3; axis++) for (const side of [1, -1]) {
@@ -83,7 +88,7 @@ window.O3D = (() => {
       first += 16;
     }
     return { p, n, i };
-  };
+  });
   const lathe = (profile, segments = 32) => { // profil [rayon, hauteur] tourné autour de l'axe vertical
     const p = [], n = [], i = [], rows = profile.length;
     profile.forEach(([r, y], k) => {
@@ -103,11 +108,13 @@ window.O3D = (() => {
     [0, -h / 2], [r - bevel, -h / 2], [r - bevel, -h / 2], [r, -h / 2 + bevel], [r, -h / 2 + bevel],
     [top, h / 2 - bevel], [top, h / 2 - bevel], [top - bevel, h / 2], [top - bevel, h / 2], [0, h / 2]
   ], segments);
-  const ball = (r, segments = 28) => {
-    const profile = [];
-    for (let k = 0; k <= segments / 2; k++) { const t = -Math.PI / 2 + k / (segments / 2) * Math.PI; profile.push([r * Math.cos(t), r * Math.sin(t)]); }
-    return lathe(profile, segments);
-  };
+  // Arc de sphère entre deux latitudes, tourné : une boule, ou une calotte posée sur une boule
+  const arc = (r, from, to, steps, segments) => lathe(Array.from({ length: steps + 1 }, (_, k) => {
+    const t = from + (to - from) * k / steps;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  }), segments);
+  const ball = keep((r, segments = 28) => arc(r, -Math.PI / 2, Math.PI / 2, segments / 2, segments));
+  const cap = (r, angle) => arc(r, Math.PI / 2 - angle, Math.PI / 2, 4, 20);
   const torus = (radius, r, segments = 40, sides = 10) => {
     const p = [], n = [], i = [];
     for (let a = 0; a <= segments; a++) for (let b = 0; b <= sides; b++) {
@@ -171,20 +178,38 @@ void main(){
   const DEPTH_VERTEX = 'attribute vec3 p;uniform mat4 V,W;varying float z;void main(){gl_Position=V*(W*vec4(p,1.));z=gl_Position.z*.5+.5;}';
   const DEPTH_FRAGMENT = `precision highp float;varying float z;void main(){${PACK}}`;
 
-  /* Personnage : une photo détourée sur un plan. Seul l'avant-bras tourne, autour du coude,
-     placé en (118,352) sur l'image de 720 x 1280. */
+  /* Personnage : une photo détourée sur un plan, 720 x 1280. L'avant-bras est un second calque, rangé dans
+     un coin vide de l'image (SLOT). Il tourne d'un bloc autour du coude, sans rien étirer, et se pose sur le corps. */
+  const PATCH = { x: 88, y: 92, w: 204, h: 276 }, SLOT = { x: 4, y: 760 }, ELBOW = [130, 348];
+  const vec = (...v) => `vec2(${v.map(n => n.toFixed(1)).join()})`;
   const PERSON_VERTEX = 'attribute vec3 p;attribute vec2 uv;uniform mat4 V,W;varying vec2 T;varying float z;void main(){T=uv;gl_Position=V*(W*vec4(p,1.));z=gl_Position.z*.5+.5;}';
   const PERSON = `precision highp float;uniform sampler2D A;uniform float a;varying vec2 T;varying float z;
+float within(vec2 p,vec2 from){vec2 s=step(from,p)*step(p,from+${vec(PATCH.w, PATCH.h)});return s.x*s.y;}
 vec4 person(){
-  vec2 size=vec2(720.,1280.),q=T*size,e=vec2(118.,352.),d=q-e;
-  float w=smoothstep(30.,175.,-d.y)*(1.-smoothstep(262.,296.,q.x+max(0.,q.y-150.)*.25)),k=a*w;
-  return texture2D(A,(e+mat2(cos(k),-sin(k),sin(k),cos(k))*d)/size,-.8);}`;
+  vec2 size=vec2(720.,1280.),q=T*size,e=${vec(...ELBOW)},p=e+mat2(cos(a),-sin(a),sin(a),cos(a))*(q-e);
+  vec4 body=texture2D(A,T,-.8)*(1.-within(q,${vec(SLOT.x, SLOT.y)}));
+  vec4 arm=texture2D(A,(p+${vec(SLOT.x - PATCH.x, SLOT.y - PATCH.y)})/size,-.8)*within(p,${vec(PATCH.x, PATCH.y)});
+  return arm+body*(1.-arm.a);}`;
   const PERSON_FRAGMENT = `${PERSON}uniform float H;
 void main(){
   vec4 c=person();if(c.a<.02)discard;
   vec3 k=c.rgb/max(c.a,.01);k*=mix(vec3(.80,.86,1.),vec3(1.05),smoothstep(1.,.15,T.y));k+=vec3(.03,.13,.2)*H;
   gl_FragColor=vec4(min(k,1.)*c.a,c.a);}`;
   const PERSON_DEPTH = `${PERSON}void main(){if(person().a<.5)discard;${PACK}}`;
+
+  /* photo : l'image entière, jamais retouchée · layers : à gauche la zone du bras sans le bras, à droite le bras seul.
+     Le résultat a des côtés en puissances de deux, comme WebGL 1 le demande pour des versions réduites nettes. */
+  const assemble = (photo, layers) => {
+    const sheet = (width, height) => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+    const { x, y, w, h } = PATCH, flat = sheet(720, 1280), out = sheet(1024, 2048);
+    flat.drawImage(photo, 0, 0);
+    flat.clearRect(x, y, w, h);
+    flat.drawImage(layers, 0, 0, w, h, x, y, w, h);
+    flat.drawImage(layers, w, 0, w, h, SLOT.x, SLOT.y, w, h);
+    out.imageSmoothingQuality = 'high';
+    out.drawImage(flat.canvas, 0, 0, 1024, 2048);
+    return out.canvas;
+  };
 
   /* ---------- Rendu ---------- */
   const SUN = [-1.6, 3.4, 3], FOCUS = [.1, .8, -.4]; // lumière principale, centre de la zone d'ombre
@@ -229,15 +254,9 @@ void main(){
     const smooth = () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); };
     const setScreens = image => { use(screens, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image); smooth(); };
     const setPortrait = image => {
-      // WebGL 1 : côtés en puissances de deux, sinon pas de version réduite nette
-      const copy = document.createElement('canvas');
-      copy.width = 1024; copy.height = 2048;
-      const pen = copy.getContext('2d');
-      pen.imageSmoothingQuality = 'high';
-      pen.drawImage(image, 0, 0, copy.width, copy.height);
       use(portrait, 2);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, copy);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       clamp(); smooth();
     };
@@ -320,5 +339,5 @@ void main(){
     return { upload, render, setScreens, setPortrait };
   }
 
-  return { Mat, Batch, start, unit, cross, box, cylinder, ball, torus, quad };
+  return { Mat, Batch, start, assemble, unit, cross, box, cylinder, ball, cap, torus, quad };
 })();

@@ -104,7 +104,7 @@
         <div class="office">
           <button type="button" class="office-open" hidden aria-haspopup="dialog" aria-label="Explorer mon bureau" data-en-label="Explore my office"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
           <div class="office-stage">
-            <img src="assets/bureau/bureau.webp" alt="Elijah salue dans son bureau, la nuit : table et écrans, fenêtre sur la mer, attestations au mur et Kira qui flotte à côté de lui" data-en-alt="Elijah waving in his office at night: desk and screens, a window on the sea, certificates on the wall and Kira floating beside him" width="1000" height="1060" fetchpriority="high">
+            <img src="assets/bureau/bureau.webp" srcset="assets/bureau/bureau-640.webp 640w, assets/bureau/bureau.webp 1000w" sizes="(max-width:800px) calc(100vw - 40px), 487px" alt="Elijah salue dans son bureau, la nuit : table et écrans, fenêtre sur la mer, attestations au mur et Kira qui flotte à côté de lui" data-en-alt="Elijah waving in his office at night: desk and screens, a window on the sea, certificates on the wall and Kira floating beside him" width="1000" height="1060">
             <canvas aria-hidden="true"></canvas>
             <p class="office-tip" id="office-tip" aria-hidden="true"></p>
           </div>
@@ -294,7 +294,7 @@
 
     <section id="profil">
       <div class="wrap split">
-        <div><img class="hero-photo" src="assets/profile/elijah-diallo-560.webp" srcset="assets/profile/elijah-diallo-560.webp 560w, assets/profile/elijah-diallo.webp 1000w" sizes="150px" alt="Portrait d’Elijah Ismael Diallo" data-en-alt="Portrait of Elijah Ismael Diallo" width="1000" height="1000" loading="lazy"><h2 class="quote" data-i18n="profile.title">J’aime comprendre un système de bout en bout.</h2></div>
+        <h2 data-i18n="profile.title">J’aime comprendre un système de bout en bout.</h2>
         <div class="prose">
           <p data-i18n="profile.p1">Étudiant en <strong>Génie Logiciel et Administration Réseau à l'ESTM</strong>, je conçois des applications web modernes, sécurisées et performantes, tout en gérant des infrastructures réseau fiables.</p>
           <p data-i18n="profile.p2">À l'aise dans les environnements <strong>Linux</strong> et les architectures <strong>Cisco</strong>, j'intègre volontiers les outils d'automatisation et les bases de données SQL dans mes projets. Je suis ouvert aux collaborations remote, missions freelance, stages et alternances.</p>

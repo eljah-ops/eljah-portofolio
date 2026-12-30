@@ -2,7 +2,7 @@
    Chargé par motion.js une fois la page au repos ; l'image fixe reste la version de secours.
    La fenêtre, les liens vers les sections et les boutons sont dans index.html et motion.js. */
 window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
-  const { Mat, Batch, unit, cross, box, cylinder, ball, torus, quad } = window.O3D;
+  const { Mat, Batch, unit, cross, assemble, box, cylinder, ball, cap, torus, quad } = window.O3D;
   const NIGHT = '#0e1526', SKY = '#38bdf8', ICE = '#7dd3fc', NEON = '#4fc9ff', INK = '#e2e8f0', GREY = '#94a3b8', GREEN = '#34d399', ORANGE = '#fb923c';
 
   /* ---------- Écrans, fenêtre et tableaux : dessinés une fois, dans une seule image ---------- */
@@ -90,13 +90,21 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
   const WOOD = '#8a5d3b', METAL = '#26324d', LEGS = Math.PI * 2 / 5;
   const ME = { x: 1.02, z: -.05, width: 1.03, ratio: 1280 / 720 }; // place et taille du personnage
 
-  function build(engine) {
+  // Rend la main au navigateur entre deux étapes : la page reste fluide pendant la préparation
+  const breathe = () => new Promise(resolve => setTimeout(resolve));
+
+  async function build(engine) {
     const items = {};
     // Un lot par objet cliquable : même nom que data-spot dans index.html
-    const lot = (name, fill) => { const batch = new Batch(); fill(batch); items[name] = Object.assign(engine.upload(batch), { name }); };
+    const lot = async (name, fill) => {
+      await breathe();
+      const batch = new Batch();
+      fill(batch);
+      items[name] = Object.assign(engine.upload(batch), { name });
+    };
     const deep = (BACK + FRONT) / 2, depth = FRONT - BACK;
 
-    lot('piece', b => {
+    await lot('piece', b => {
       // Sol, murs, quadrillage et néons
       b.add(box(SIDE * 2, .08, depth, .02), { at: [0, -.04, deep], color: '#222b47', rough: .5 });
       b.add(box(SIDE * 2, 2.85, .08), { at: [0, 1.42, BACK - .04], color: '#263050', rough: .9 });
@@ -130,15 +138,14 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
         b.add(box(.05, .03, .28, .014), { at: place(side, .68, .03), ry, color: METAL });
         b.add(box(.03, .2, .04), { at: place(side, .58, .06), ry, color: METAL });
       }
-      // Ballon de football : une boule et cinq taches
+      // Ballon de football : une boule et cinq taches qui suivent sa courbe
       b.add(ball(.115), { at: [-1.75, .115, .75], color: '#e8edf6', rough: .5 });
       for (const [a, up] of [[0, .9], [1.25, .3], [2.5, .3], [3.77, .3], [5.03, .3]]) {
-        const flat = .113 * Math.cos(up);
-        b.add(cylinder(.036, .008, .002, 5), { at: [-1.75 + Math.cos(a) * flat, .115 + .113 * Math.sin(up), .75 + Math.sin(a) * flat], rz: -Math.PI / 2 + up, ry: -a, color: '#101b34' });
+        b.add(cap(.1156, .34), { at: [-1.75, .115, .75], rx: Math.PI / 2 - up, ry: Math.PI / 2 - a, color: '#101b34' });
       }
     });
 
-    lot('projets', b => { // la table et ses deux écrans
+    await lot('projets', b => { // la table et ses deux écrans
       const top = .74;
       b.add(box(2, .045, .76, .012), { at: [-.35, top, -1.68], color: WOOD, rough: .6 });
       for (const x of [-1.28, .58]) b.add(box(.05, top - .03, .66, .012), { at: [x, top / 2 - .015, -1.68], color: METAL, rough: .4 });
@@ -164,7 +171,7 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
       b.add(torus(.026, .006, 18, 8), { at: [.284, .81, -1.5], rx: Math.PI / 2, color: SKY, rough: .4 });
     });
 
-    lot('competences', b => { // la baie réseau : huit serveurs, trois commutateurs
+    await lot('competences', b => { // la baie réseau : huit serveurs, trois commutateurs
       const x = -2.2, z = -1.72;
       let led = 1;
       b.add(box(.7, 2, .74, .02), { at: [x, 1, z], color: '#0d1528', rough: .4 });
@@ -184,7 +191,7 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
       }
     });
 
-    lot('parcours', b => { // les attestations
+    await lot('parcours', b => { // les attestations
       for (let i = 0; i < 3; i++) {
         const x = .62 + i * .43, y = 1.86 - (i % 2) * .05;
         b.add(box(.36, .48, .03, .008), { at: [x, y, BACK + .02], color: '#b98a4a', rough: .35 });
@@ -192,18 +199,18 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
       }
     });
 
-    lot('fenetre', b => {
+    await lot('fenetre', b => {
       b.add(box(1.36, 1.02, .05, .012), { at: [-.42, 1.95, BACK + .015], color: '#dbe4f3', rough: .5 });
       b.add(quad(1.25, .92), { at: [-.42, 1.95, BACK + .042], uv: VIEW, glow: .95 });
       b.add(box(.03, .92, .03, .006), { at: [-.42, 1.95, BACK + .05], color: '#dbe4f3' });
     });
 
-    lot('agents', b => { // le tableau, sur le mur de gauche
+    await lot('agents', b => { // le tableau, sur le mur de gauche
       b.add(box(.04, 1.02, 1.62, .012), { at: [-SIDE + .02, 1.62, -.05], color: '#cfd9ea', rough: .5 });
       b.add(quad(1.54, .93), { at: [-SIDE + .042, 1.62, -.05], ry: Math.PI / 2, uv: MISSION, glow: .4 });
     });
 
-    lot('livres', b => {
+    await lot('livres', b => {
       const x = 1.86, wide = 1, wood = { color: WOOD, rough: .6 };
       for (const y of [.03, .5, .97]) b.add(box(wide, .03, .3, .006), { at: [x, y, -1.98], ...wood });
       for (const side of [-1, 1]) b.add(box(.03, .97, .3, .006), { at: [x + side * (wide / 2 - .015), .5, -1.98], ...wood });
@@ -226,14 +233,14 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
       }
     });
 
-    lot('contact', b => { // le téléphone sur son support
+    await lot('contact', b => { // le téléphone sur son support
       const tilt = { rx: -.28, ry: -.3 };
       b.add(box(.082, .165, .011, .005), { at: [.42, .85, -1.52], ...tilt, color: '#0a1020', rough: .25 });
       b.add(box(.072, .15, .002, .001), { at: [.4215, .8505, -1.5135], ...tilt, color: '#34e08a', glow: 1.05 });
       b.add(box(.09, .02, .07, .006), { at: [.42, .775, -1.52], ry: -.3, color: METAL, rough: .3 });
     });
 
-    lot('kira', b => { // petite, elle flotte au-dessus de la table
+    await lot('kira', b => { // petite, elle flotte au-dessus de la table
       const shell = '#dbe1ec', eyes = { color: '#5eeaff', glow: 1.5 };
       b.add(box(.155, .108, .125, .048), { at: [0, .175, 0], color: shell, rough: .3 });
       b.add(box(.128, .078, .02, .0099), { at: [0, .175, .0585], color: '#06121f', rough: .12 });
@@ -246,7 +253,7 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
       b.add(ball(.5, 24), { at: [0, .055, 0], scale: [.118, .13, .108], color: shell, rough: .3 });
     });
 
-    lot('profil', b => b.add(quad(ME.width, ME.width * ME.ratio), { uv: [0, 0, 1, 1] })); // Elijah, photo détourée
+    await lot('profil', b => b.add(quad(ME.width, ME.width * ME.ratio), { uv: [0, 0, 1, 1] })); // Elijah, photo détourée
     items.profil.person = true;
     return items;
   }
@@ -388,6 +395,7 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
       canvas.style.cursor = name ? 'pointer' : '';
     }
   });
+  canvas.addEventListener('pointerleave', () => { if (hover) { light(null); point(null); } });
   const release = event => {
     if (!touches.delete(event.pointerId)) return;
     grip = null;
@@ -437,14 +445,17 @@ window.bureau3d = async (canvas, { ready, fail, point, choose }) => {
   try {
     const gl = canvas.getContext('webgl'); // contexte déjà ouvert par motion.js
     engine = window.O3D.start(gl);
-    const portrait = new Image();
-    portrait.src = 'assets/bureau/elijah.webp';
+    const [photo, layers] = ['elijah', 'bras'].map(name => Object.assign(new Image(), { src: `assets/bureau/${name}.webp` }));
     const fonts = [400, 600].map(weight => document.fonts.load(`${weight} 20px "IBM Plex Mono"`));
-    await Promise.all([portrait.decode(), Promise.allSettled(fonts)]); // une police absente ne bloque pas la pièce
-    if (dead) return;
+    await Promise.all([photo.decode(), layers.decode(), Promise.allSettled(fonts)]); // une police absente ne bloque pas la pièce
+    const portrait = assemble(photo, layers);
+    await breathe();
     engine.setPortrait(portrait);
+    await breathe();
     engine.setScreens(drawScreens());
-    items = build(engine);
+    items = await build(engine);
+    await breathe();
+    if (dead) return;
     draw(0);
     if (gl.getError()) throw Error('Erreur WebGL');
     watchers.push(new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; need(); }), new ResizeObserver(() => draw(0)));
